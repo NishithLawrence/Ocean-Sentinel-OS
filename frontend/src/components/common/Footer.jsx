@@ -1,1 +1,3 @@
-export default function Footer() { return <footer className="px-7 py-5 text-xs text-slate-600">© 2026 Ocean Sentinel OS <span className="mx-2 text-cyan-300/40">•</span> Government marine intelligence platform</footer> }
+export default function Footer() {
+  return <footer className="px-7 py-5 text-xs text-muted">© 2026 Ocean Sentinel OS <span className="mx-2" aria-hidden="true">·</span> Coral reef conservation</footer>
+}

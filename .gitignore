@@ -27,4 +27,25 @@ Thumbs.db
 # Datasets
 datasets/
 *.nc
-
+
+# Local ML artifacts
+/backend/models/model.onnx
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.zip
+*.tar.gz
+*.7z
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.log
+pushlog.txt
+/backend/app/static/reports/
+**/.env.*
+!**/.env.example
+
+.neon

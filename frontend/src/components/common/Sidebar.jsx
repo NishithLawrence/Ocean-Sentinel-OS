@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   BarChart3,
+  ScanLine,
+  History,
   BellRing,
   FileText,
   LayoutDashboard,
   LogOut,
   Map,
+  Menu,
   Settings,
   Ship,
   ShieldCheck,
@@ -18,6 +21,8 @@ import { alertService } from '../../services/alertService.js'
 
 const items = [
   { to: '/dashboard', label: 'Command center', icon: LayoutDashboard },
+  { to: '/coral-scan', label: 'Coral Scan', icon: ScanLine },
+  { to: '/history', label: 'Scan History', icon: History },
   { to: '/reefs', label: 'Reef intelligence', icon: Map },
   { to: '/missions', label: 'Mission planner', icon: Ship },
   { to: '/teams', label: 'Response teams', icon: Users },
@@ -30,19 +35,17 @@ export default function Sidebar() {
   const { clearSession, user } = useAuth()
   const navigate = useNavigate()
   const [alertCount, setAlertCount] = useState(0)
-  const [online, setOnline] = useState(true)
-  const intervalRef = useRef(null)
+  const [alertStatus, setAlertStatus] = useState('Loading alerts')
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     alertService
       .getAll()
-      .then(({ data }) => setAlertCount(data?.length ?? 0))
-      .catch(() => setOnline(false))
-  }, [])
-
-  useEffect(() => {
-    intervalRef.current = setInterval(() => setOnline(navigator.onLine), 30000)
-    return () => clearInterval(intervalRef.current)
+      .then(({ data }) => {
+        setAlertCount(data?.length ?? 0)
+        setAlertStatus('Alerts loaded')
+      })
+      .catch(() => setAlertStatus('Alerts unavailable'))
   }, [])
 
   const logout = () => {
@@ -51,7 +54,17 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-[17.5rem] shrink-0 flex-col border-r border-cyan-400/15 bg-[#030c1a]/90 backdrop-blur-2xl lg:flex z-40">
+    <>
+    <div className="border-b border-border bg-ocean-900 px-4 py-2 lg:hidden">
+      <button type="button" aria-expanded={menuOpen} aria-controls="main-sidebar"
+        className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-ink"
+        onClick={() => setMenuOpen((open) => !open)}>
+        <Menu size={17} aria-hidden="true" /> Menu
+      </button>
+    </div>
+    <aside id="main-sidebar"
+      className={`${menuOpen ? 'flex' : 'hidden'} z-40 flex-col border-b border-border bg-ocean-900 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[17.5rem] lg:shrink-0 lg:border-r`}
+      onClick={(event) => { if (event.target.closest('a, button')) setMenuOpen(false) }}>
       <div className="border-b border-cyan-400/15 px-6 py-6">
         <NavLink to="/dashboard" className="block transition opacity-95 hover:opacity-100">
           <BrandLogo size="md" />
@@ -68,7 +81,7 @@ export default function Sidebar() {
               className={({ isActive }) =>
                 `group relative flex items-center gap-3.5 rounded-xl px-3.5 py-3 text-sm font-semibold transition-all duration-200 ${
                   isActive
-                    ? 'bg-gradient-to-r from-cyan-500/20 via-cyan-500/10 to-transparent text-cyan-200 shadow-[inset_0_0_0_1px_rgba(56,189,248,0.25)]'
+                    ? 'bg-brand/15 text-ink'
                     : 'text-slate-400 hover:bg-white/5 hover:text-slate-100'
                 }`
               }
@@ -76,12 +89,12 @@ export default function Sidebar() {
               {({ isActive }) => (
                 <>
                   {isActive && (
-                    <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-cyan-400 shadow-[0_0_10px_#38bdf8]" />
+                    <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-brand" />
                   )}
-                  <Icon size={18} className={isActive ? 'text-cyan-300' : 'text-slate-400 group-hover:text-cyan-300 transition-colors'} />
+                  <Icon size={18} className={isActive ? 'text-brand' : 'text-muted group-hover:text-brand-2'} />
                   <span className="flex-1 tracking-tight">{label}</span>
                   {badgeKey === 'alerts' && alertCount > 0 && (
-                    <span className="grid min-w-5 place-items-center rounded-full bg-rose-500/20 border border-rose-400/30 px-1.5 py-0.5 text-[10px] font-mono font-bold text-rose-200 shadow-[0_0_8px_rgba(244,63,94,0.3)]">
+                    <span className="grid min-w-5 place-items-center rounded-full border border-border bg-surface-2 px-1.5 py-0.5 text-[11px] font-mono font-bold text-ink">
                       {alertCount > 99 ? '99+' : alertCount}
                     </span>
                   )}
@@ -93,14 +106,8 @@ export default function Sidebar() {
 
         <div className="mt-auto space-y-4 pt-6">
           <div className="rounded-2xl border border-cyan-400/15 bg-slate-900/60 p-3.5 backdrop-blur-md">
-            <div className="flex items-center gap-2">
-              <span
-                className={`size-2 rounded-full pulse-dot ${online ? 'bg-emerald-400 text-emerald-400 shadow-[0_0_10px_#34d399]' : 'bg-amber-400 text-amber-400'}`}
-              />
-              <p className="text-xs font-mono font-semibold text-slate-200">{online ? 'System Operational' : 'Connection Degraded'}</p>
-            </div>
-            <p className="mt-1 text-[11px] text-slate-400 font-mono">Ocean Sentinel OS · AI Stream Active</p>
-            {user?.email && <p className="mt-2 truncate font-mono text-[11px] text-cyan-300/80">{user.email}</p>}
+            <p className="text-xs font-mono font-semibold text-slate-200">{alertStatus}</p>
+            {user?.email && <p className="mt-2 break-all text-xs text-muted">{user.email}</p>}
           </div>
 
           <div className="space-y-1 border-t border-cyan-400/15 pt-4">
@@ -137,5 +144,6 @@ export default function Sidebar() {
         </div>
       </div>
     </aside>
+    </>
   )
 }

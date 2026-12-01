@@ -3,9 +3,9 @@ import Card from '../common/Card.jsx'
 
 export default function AiRecommendations({ recommendations = [] }) {
   return (
-    <Card title="AI recommendations" eyebrow="Operational guidance">
+    <Card title="Conservation recommendations" eyebrow="Rule-based guidance">
       {recommendations.length === 0 ? (
-        <p className="text-sm text-slate-400">All monitored systems within normal parameters. Continue routine surveillance.</p>
+        <p className="text-sm text-slate-400">No recommendations for the available data.</p>
       ) : (
         <ul className="space-y-3">
           {recommendations.map((item, index) => (

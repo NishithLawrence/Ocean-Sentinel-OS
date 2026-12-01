@@ -6,6 +6,8 @@ import { useAuth } from '../../hooks/useAuth.js'
 import { alertService } from '../../services/alertService.js'
 
 const destinations = [
+  { label: 'Coral Scan', path: '/coral-scan', keywords: 'image upload prediction classify' },
+  { label: 'Scan History', path: '/history', keywords: 'previous scans assessments predictions pdf' },
   { label: 'Command center', path: '/dashboard', keywords: 'dashboard home command' },
   { label: 'Reef intelligence', path: '/reefs', keywords: 'reef map coral' },
   { label: 'Mission planner', path: '/missions', keywords: 'mission deploy ship' },
@@ -27,7 +29,8 @@ export default function Navbar() {
   const [query, setQuery] = useState('')
   const [focused, setFocused] = useState(false)
   const [utcTime, setUtcTime] = useState(formatUtc(new Date()))
-  const [alerts, setAlerts] = useState([])
+  const [alerts, setAlerts] = useState(null)
+  const [alertsUnavailable, setAlertsUnavailable] = useState(false)
   const [showNotifications, setShowNotifications] = useState(false)
   const notifRef = useRef(null)
 
@@ -44,7 +47,7 @@ export default function Navbar() {
     alertService
       .getAll()
       .then(({ data }) => setAlerts(data ?? []))
-      .catch(() => setAlerts([]))
+      .catch(() => setAlertsUnavailable(true))
   }, [])
 
   useEffect(() => {
@@ -63,7 +66,7 @@ export default function Navbar() {
     )
   }, [query])
 
-  const recentAlerts = [...alerts]
+  const recentAlerts = [...(alerts ?? [])]
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
     .slice(0, 4)
 
@@ -94,10 +97,11 @@ export default function Navbar() {
                   if (event.key === 'Enter' && results[0]) go(results[0].path)
                 }}
                 placeholder="Search Ocean Sentinel OS…"
-                className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-slate-500"
+                aria-label="Search sections"
+                className="w-full bg-transparent py-2.5 text-sm placeholder:text-muted"
               />
               {query && (
-                <button type="button" onClick={() => setQuery('')} className="text-slate-500 hover:text-white">
+                <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-muted hover:text-ink">
                   <X size={14} />
                 </button>
               )}
@@ -112,7 +116,7 @@ export default function Navbar() {
                     className="flex w-full items-center justify-between px-4 py-3 text-left text-sm text-slate-300 hover:bg-white/5 hover:text-white"
                   >
                     {item.label}
-                    <span className="text-[10px] uppercase tracking-wider text-slate-600">{item.path}</span>
+                    <span className="text-[11px] uppercase tracking-wider text-muted">{item.path}</span>
                   </button>
                 ))}
               </div>
@@ -122,7 +126,7 @@ export default function Navbar() {
           <div className="hidden items-center gap-2 rounded-xl border border-cyan-100/10 bg-white/3 px-3 py-2 text-xs text-slate-400 xl:flex">
             <Clock size={14} className="text-cyan-300" />
             <span className="font-mono text-cyan-100/90">{utcTime}</span>
-            <span className="text-slate-600">UTC</span>
+            <span className="text-muted">UTC</span>
           </div>
         </div>
 
@@ -133,23 +137,27 @@ export default function Navbar() {
               onClick={() => setShowNotifications((value) => !value)}
               className="relative grid size-10 place-items-center rounded-xl border border-cyan-100/10 bg-white/4 text-slate-300 transition hover:text-cyan-200"
               aria-label="Notifications"
+              aria-expanded={showNotifications}
+              aria-controls="notifications-panel"
             >
               <Bell size={18} />
-              {alerts.length > 0 && (
-                <span className="absolute right-2 top-2 grid min-w-4 place-items-center rounded-full bg-rose-400 px-1 text-[9px] font-bold text-white">
+              {alerts?.length > 0 && (
+                <span className="absolute right-2 top-2 grid min-w-4 place-items-center rounded-full bg-ocean-900 px-1 text-[11px] font-bold text-ink border border-border">
                   {alerts.length > 9 ? '9+' : alerts.length}
                 </span>
               )}
             </button>
             {showNotifications && (
-              <div className="absolute right-0 top-[calc(100%+.5rem)] w-80 overflow-hidden rounded-2xl border border-cyan-100/15 bg-[#06182d]/95 shadow-[0_20px_50px_rgba(0,0,0,.35)] backdrop-blur-xl">
+              <div id="notifications-panel" className="absolute right-0 top-[calc(100%+.5rem)] w-[min(20rem,calc(100vw-7rem))] overflow-hidden rounded-2xl border border-border bg-ocean-900 shadow-lg">
                 <div className="border-b border-cyan-100/10 px-4 py-3">
                   <p className="text-sm font-medium text-white">Notifications</p>
-                  <p className="text-xs text-slate-500">{alerts.length} active signal{alerts.length !== 1 ? 's' : ''}</p>
+                  {alerts && <p className="text-xs text-muted">{alerts.length} active signal{alerts.length !== 1 ? 's' : ''}</p>}
                 </div>
                 <div className="max-h-72 overflow-y-auto">
                   {recentAlerts.length === 0 ? (
-                    <p className="px-4 py-6 text-center text-sm text-slate-500">No alerts at this time.</p>
+                    <p className="px-4 py-6 text-center text-sm text-muted">
+                      {alertsUnavailable ? 'Alerts unavailable. Reload to try again.' : alerts ? 'No alerts at this time.' : 'Loading alerts…'}
+                    </p>
                   ) : (
                     recentAlerts.map((alert) => (
                       <div key={alert.id} className="border-b border-cyan-100/8 px-4 py-3 last:border-0">
@@ -172,12 +180,12 @@ export default function Navbar() {
 
           <div className="hidden text-right sm:block">
             <p className="max-w-36 truncate text-sm font-medium text-white">{user?.full_name ?? user?.email ?? 'Signed in'}</p>
-            <p className="text-xs text-slate-500">{user?.role ?? 'Ocean Sentinel OS'}</p>
+            <p className="text-xs text-muted">{user?.role ?? 'Ocean Sentinel OS'}</p>
           </div>
 
           <Link
             to="/profile"
-            className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-cyan-300 to-emerald-300 text-xs font-black text-slate-950 ring-1 ring-white/10"
+            className="grid size-10 place-items-center rounded-xl bg-brand text-xs font-black text-ocean-950 ring-1 ring-white/10"
             title="Profile"
           >
             {initials}
@@ -186,7 +194,7 @@ export default function Navbar() {
       </div>
 
       <div className="flex items-center justify-between border-t border-cyan-100/8 px-4 py-2 md:hidden">
-        <div className="flex items-center gap-2 text-[11px] text-slate-500">
+        <div className="flex items-center gap-2 text-[11px] text-muted">
           <Clock size={12} className="text-cyan-300" />
           <span className="font-mono text-cyan-100/80">{utcTime} UTC</span>
         </div>

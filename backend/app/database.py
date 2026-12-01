@@ -2,13 +2,24 @@
 from collections.abc import Generator
 
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
 
 settings = get_settings()
-connect_args = {'check_same_thread': False} if settings.database_url.startswith('sqlite') else {}
-engine = create_engine(settings.database_url, connect_args=connect_args)
+
+
+def create_database_engine(database_url: str):
+    url = make_url(database_url)
+    if url.drivername in ('postgres', 'postgresql', 'postgresql+psycopg'):
+        url = url.set(drivername='postgresql+psycopg')
+        return create_engine(url, pool_pre_ping=True, pool_size=2, max_overflow=1,
+                             pool_timeout=10, connect_args={'connect_timeout': 10})
+    return create_engine(url, connect_args={'check_same_thread': False} if url.get_backend_name() == 'sqlite' else {})
+
+
+engine = create_database_engine(settings.database_url)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
@@ -25,8 +36,11 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def initialize_database() -> None:
-    """Create the documented tables and seed default accounts when the application starts."""
-    Base.metadata.create_all(bind=engine)
+    """Create the documented tables and import initial datasets when the application starts."""
+    with engine.begin() as connection:
+        if connection.dialect.name == 'postgresql':
+            connection.execute(text('SELECT pg_advisory_xact_lock(18340721)'))
+        Base.metadata.create_all(bind=connection)
     # SQLite create_all does not add newly declared columns to an existing table.
     if engine.dialect.name == 'sqlite' and 'missions' in inspect(engine).get_table_names():
         mission_columns = {column['name'] for column in inspect(engine).get_columns('missions')}
@@ -46,39 +60,15 @@ def initialize_database() -> None:
                 if column_name not in team_columns:
                     connection.execute(text(f'ALTER TABLE teams ADD COLUMN {column_name} {column_type}'))
 
-    # Seed production default users if missing
+    if settings.environment.lower() == 'production':
+        if settings.demo_seed:
+            from app.services.demo_seed import seed_demo
+            with SessionLocal.begin() as db:
+                seed_demo(db, settings.evaluator_email, settings.evaluator_password)
+        return
+
     db = SessionLocal()
     try:
-        from app.auth.passwords import hash_password
-        from app.models.user import User
-
-        if db.query(User).filter(User.email == 'admin@oceansentinel.org').first() is None:
-            admin_user = User(
-                employee_id='ADM-001',
-                full_name='System Administrator',
-                email='admin@oceansentinel.org',
-                password_hash=hash_password('AdminPassword123!'),
-                role='Admin',
-                organization='Ocean Sentinel OS Command',
-                assigned_region='Global'
-            )
-            db.add(admin_user)
-
-        if db.query(User).filter(User.email == 'officer@agency.gov').first() is None:
-            officer_user = User(
-                employee_id='EMP-001',
-                full_name='Conservation Officer',
-                email='officer@agency.gov',
-                password_hash=hash_password('Password123!'),
-                role='Marine Conservation Officer',
-                organization='Ocean Sentinel OS Ops',
-                assigned_region='Pacific Reef Sector'
-            )
-            db.add(officer_user)
-
-        db.commit()
-
-        # Automatically import datasets into production database if empty
         from app.services.seed_service import seed_database_if_empty
         seed_database_if_empty(db)
     except Exception:

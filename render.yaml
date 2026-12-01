@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: ocean-sentinel-api
+    runtime: python
+    plan: free
+    branch: main
+    rootDir: backend
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r requirements.txt && python scripts/fetch_model.py
+    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port "$PORT" --workers 1 --no-proxy-headers
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: ENVIRONMENT
+        value: production
+      - key: MODEL_MODE
+        value: onnx
+      - key: MODEL_SHA256
+        value: 4e0ffaf01b94d93f769b5020ab3e9ded2c81c979b990e124eaff171675b600fb
+      - key: MODEL_DOWNLOAD_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: JWT_ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: CORS_ORIGINS
+        value: https://ocean-sentinel-os.vercel.app
+      - key: DEMO_SEED
+        value: "true"

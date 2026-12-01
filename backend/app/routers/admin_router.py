@@ -1,6 +1,7 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from app.auth.dependencies import require_admin
 from app.routers._skeleton import not_implemented
-router = APIRouter(prefix='/admin', tags=['Administration'])
+router = APIRouter(prefix='/admin', tags=['Administration'], dependencies=[Depends(require_admin)])
 @router.get('/users')
 def list_users(): not_implemented()
 @router.post('/users')

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Bot, Radar, Ship, Users, Waves } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
@@ -22,6 +22,9 @@ import {
   buildRecommendations,
   computeRiskScore,
   healthStatus,
+  resolveAverageHealth,
+  riskLevel,
+  RISK_STYLES,
 } from '../components/dashboard/dashboardUtils.js'
 import { analyticsService } from '../services/analyticsService.js'
 import { alertService } from '../services/alertService.js'
@@ -29,57 +32,71 @@ import { missionService } from '../services/missionService.js'
 import { reefService } from '../services/reefService.js'
 import { useAuth } from '../hooks/useAuth.js'
 
+const activeMissionStatuses = new Set(['planned', 'in progress', 'in_progress'])
+const emptyList = []
+
+async function loadResource(label, request, isValid) {
+  try {
+    const { data } = await request()
+    if (isValid(data)) return { data }
+  } catch {
+    // Keep unavailable resources distinct from successful empty results.
+  }
+  return { data: null, unavailable: label }
+}
+
 export default function Dashboard() {
   const { user } = useAuth()
   const [loading, setLoading] = useState(true)
   const [dashboard, setDashboard] = useState(null)
-  const [alerts, setAlerts] = useState([])
-  const [missions, setMissions] = useState([])
-  const [reefs, setReefs] = useState([])
-  const [missionStatus, setMissionStatus] = useState([])
-  const [coralHealth, setCoralHealth] = useState([])
-  const [selectedReef, setSelectedReef] = useState(null)
+  const [alerts, setAlerts] = useState(null)
+  const [missions, setMissions] = useState(null)
+  const [reefs, setReefs] = useState(null)
+  const [missionStatus, setMissionStatus] = useState(null)
+  const [coralHealth, setCoralHealth] = useState(null)
+  const [selectedReefId, setSelectedReefId] = useState(null)
+  const [unavailable, setUnavailable] = useState([])
+  const [systemHealth, setSystemHealth] = useState(undefined)
+  const requestId = useRef(0)
 
-  const load = async () => {
-    try {
-      const [dashRes, alertsRes, missionsRes, reefsRes, statusRes, healthRes] = await Promise.all([
-        analyticsService.getDashboard().catch(() => ({ data: null })),
-        alertService.getAll().catch(() => ({ data: [] })),
-        missionService.getAll().catch(() => ({ data: [] })),
-        reefService.getAll().catch(() => ({ data: [] })),
-        analyticsService.getMissionStatus().catch(() => ({ data: [] })),
-        analyticsService.getCoralHealth().catch(() => ({ data: [] })),
-      ])
-      setDashboard(dashRes.data)
-      setAlerts(alertsRes.data ?? [])
-      setMissions(missionsRes.data ?? [])
-      const loadedReefs = reefsRes.data ?? []
-      setReefs(loadedReefs)
-      setMissionStatus(statusRes.data ?? [])
-      setCoralHealth(healthRes.data ?? [])
-
-      setSelectedReef((current) => {
-        if (current) {
-          const updated = loadedReefs.find((r) => r.id === current.id)
-          return updated || current
-        }
-        return loadedReefs[0] || null
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
+  const load = useCallback(async () => {
+    const id = ++requestId.current
+    const results = await Promise.all([
+      loadResource('dashboard totals', analyticsService.getDashboard, (data) => Number.isFinite(data?.total_reefs)),
+      loadResource('alerts', alertService.getAll, Array.isArray),
+      loadResource('missions', missionService.getAll, Array.isArray),
+      loadResource('reefs', reefService.getAll, Array.isArray),
+      loadResource('mission status', analyticsService.getMissionStatus, Array.isArray),
+      loadResource('health distribution', analyticsService.getCoralHealth, Array.isArray),
+    ])
+    if (id !== requestId.current) return
+    const [dashRes, alertsRes, missionsRes, reefsRes, statusRes, healthRes] = results
+    setDashboard(dashRes.data)
+    setAlerts(alertsRes.data)
+    setMissions(missionsRes.data)
+    setReefs(reefsRes.data)
+    setMissionStatus(statusRes.data)
+    setCoralHealth(healthRes.data)
+    setUnavailable(results.map((result) => result.unavailable).filter(Boolean))
+    setLoading(false)
+  }, [])
 
   useEffect(() => {
     load()
 
-    const handleMissionCreated = () => {
-      load()
-    }
-    window.addEventListener('ocean-sentinel:mission-created', handleMissionCreated)
+    window.addEventListener('ocean-sentinel:mission-created', load)
     return () => {
-      window.removeEventListener('ocean-sentinel:mission-created', handleMissionCreated)
+      requestId.current += 1
+      window.removeEventListener('ocean-sentinel:mission-created', load)
     }
+  }, [load])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    analyticsService.getSystemHealth(controller.signal)
+      .then(({ data }) => { if (!controller.signal.aborted) setSystemHealth(data ?? null) })
+      .catch(() => { if (!controller.signal.aborted) setSystemHealth(null) })
+    return () => controller.abort()
   }, [])
 
 
@@ -94,74 +111,90 @@ export default function Dashboard() {
     [],
   )
 
-  const oceanHealth = dashboard?.average_coral_health ?? 0
-  const riskScore = computeRiskScore(oceanHealth, alerts)
-  const criticalCount = alerts.filter((a) => a.severity === 'Critical').length
-  const healthChart = buildHealthChart(coralHealth)
-  const recommendations = buildRecommendations({ alerts, reefs, dashboard })
+  const reefReadings = reefs ?? emptyList
+  const averageHealth = resolveAverageHealth({ dashboard, reefs: reefReadings })
+  const score = alerts === null ? null : computeRiskScore(averageHealth, alerts)
+  const level = riskLevel(score)
+  const health = healthStatus(averageHealth)
+  const criticalCount = alerts?.filter((alert) => alert.severity === 'Critical').length ?? null
+  const activeMissions = dashboard?.active_missions ?? missions?.filter(
+    (mission) => activeMissionStatuses.has(mission.status?.toLowerCase()),
+  ).length ?? null
+  const totalMissions = dashboard?.total_missions ?? missions?.length ?? null
+  const healthChart = coralHealth === null ? null : buildHealthChart(coralHealth)
+  const recommendations = reefs === null
+    ? []
+    : buildRecommendations({ alerts: alerts ?? emptyList, reefs, dashboard })
+  const temperatures = reefReadings.map((reef) => reef.sea_temperature).filter(Number.isFinite)
+  const avgSeaTempC = temperatures.length
+    ? (temperatures.reduce((sum, value) => sum + value, 0) / temperatures.length).toFixed(1)
+    : null
+  const selectedReef = reefReadings.find((reef) => reef.id === selectedReefId) ?? reefReadings[0] ?? null
+  const modelReady = systemHealth?.mode === 'onnx' && systemHealth?.model_loaded === true
   const userName = user?.full_name ?? user?.email?.split('@')[0] ?? null
 
-  if (loading) return <LoadingSpinner label="Synchronizing command telemetry stream..." />
+  if (loading) return <LoadingSpinner label="Loading dashboard…" />
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <DashboardHero userName={userName} dateLabel={dateLabel} />
+      <DashboardHero
+        userName={userName}
+        dateLabel={dateLabel}
+        dataMode="simulated"
+        reefCount={dashboard?.total_reefs ?? reefs?.length ?? null}
+        regionCount={null}
+        avgSeaTempC={avgSeaTempC}
+        riskLevel={level}
+        modelStatus={modelReady ? 'Ready' : 'Not deployed'}
+        systemOnline={systemHealth === undefined ? null : systemHealth?.status === 'ok'}
+        coralScanEnabled
+      />
+
+      {unavailable.length > 0 && (
+        <p role="status" className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
+          Could not load {unavailable.join(', ')}.
+        </p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Ocean Health Index"
-          value={Math.round(oceanHealth) || '—'}
+          value={averageHealth}
           suffix="/100"
-          note={healthStatus(oceanHealth)}
           icon={Waves}
-          accent="emerald"
-          delay={0}
-          trend="+3.4%"
-          trendDirection="up"
-          statusChip="NOMINAL"
-          sparklineData={[68, 72, 70, 75, 78, 80, Math.round(oceanHealth) || 82]}
+          accent={health === 'Stable' ? 'emerald' : health === 'Monitoring' ? 'amber' : health === 'Stressed' ? 'rose' : 'slate'}
+
+          statusChip={health}
         />
         <StatCard
-          label="AI risk index"
-          value={riskScore}
-          note={riskScore < 35 ? 'Low risk' : riskScore < 60 ? 'Moderate' : 'Elevated'}
+          label="AI Risk Index"
+          value={score}
           icon={Bot}
-          accent="cyan"
-          delay={0.06}
-          trend="-4.2%"
-          trendDirection="down"
-          statusChip={riskScore < 35 ? 'OPTIMAL' : riskScore < 60 ? 'WATCH' : 'ALERT'}
-          sparklineData={[48, 45, 42, 38, 35, 34, Math.round(riskScore) || 32]}
+          severity={RISK_STYLES[level]}
+
+          statusChip={level}
         />
         <StatCard
           label="Active missions"
-          value={dashboard?.active_missions ?? missions.filter((m) => m.status === 'IN_PROGRESS').length}
-          note={`${dashboard?.total_missions ?? missions.length} total`}
+          value={activeMissions}
+          note={totalMissions === null ? undefined : `${totalMissions} total`}
           icon={Ship}
           accent="cyan"
-          delay={0.12}
-          trend="+2 fleet"
-          trendDirection="up"
-          statusChip="ACTIVE"
-          sparklineData={[2, 3, 3, 4, 4, 5, dashboard?.active_missions ?? 5]}
+
         />
         <StatCard
           label="Critical alerts"
-          value={String(criticalCount).padStart(2, '0')}
-          note={criticalCount > 0 ? 'Needs review' : 'All clear'}
+          value={criticalCount}
+          note={criticalCount > 0 ? 'Needs review' : undefined}
           icon={Radar}
           accent={criticalCount > 0 ? 'rose' : 'emerald'}
-          delay={0.18}
-          trend={criticalCount > 0 ? '+1 signal' : '-2 clear'}
-          trendDirection={criticalCount > 0 ? 'up' : 'down'}
-          statusChip={criticalCount > 0 ? 'WARNING' : 'CLEAR'}
-          sparklineData={[4, 3, 3, 2, 2, 1, criticalCount]}
+
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.35fr_.85fr]">
-        <OceanHealthIndex score={oceanHealth} chartData={healthChart} status={healthStatus(oceanHealth)} />
-        <AiRiskAssessment score={riskScore} criticalAlerts={criticalCount} />
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,.85fr)]">
+        <OceanHealthIndex score={averageHealth} chartData={healthChart} status={health} />
+        <AiRiskAssessment score={score} level={level} criticalAlerts={criticalCount} noReefData={averageHealth === null && reefs?.length === 0} />
       </div>
 
       <Card
@@ -173,26 +206,26 @@ export default function Dashboard() {
           </Link>
         }
       >
-        <MarineMap reefs={reefs} height="h-[420px]" onSelectReef={(r) => setSelectedReef(r)} selectedReefId={selectedReef?.id} />
+        <MarineMap reefs={reefReadings} height="h-[420px]" onSelectReef={(reef) => setSelectedReefId(reef.id)} selectedReefId={selectedReef?.id} />
       </Card>
 
       <AiConservationRecommendation reef={selectedReef} onMissionDeployed={load} />
 
 
       <div className="grid gap-6 xl:grid-cols-[1.2fr_.8fr]">
-        <LiveReefMonitoring reefs={reefs} />
-        <RecentAlerts alerts={alerts} />
+        {reefs !== null && <LiveReefMonitoring reefs={reefs} />}
+        {alerts !== null && <RecentAlerts alerts={alerts} />}
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_1fr_.85fr]">
-        <ActiveMissions missions={missions} />
-        <MissionTimeline missions={missions} />
+        {missions !== null && <ActiveMissions missions={missions} />}
+        {missions !== null && <MissionTimeline missions={missions} />}
         <QuickActions />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <MissionStatusChart data={missionStatus} />
-        <AiRecommendations recommendations={recommendations} />
+        {missionStatus !== null && <MissionStatusChart data={missionStatus} />}
+        {reefs !== null && <AiRecommendations recommendations={recommendations} />}
       </div>
 
       {(dashboard?.total_teams ?? 0) > 0 && (
@@ -203,7 +236,7 @@ export default function Dashboard() {
             </span>
             <div>
               <p className="text-sm font-medium text-white">Response capacity</p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted">
                 {dashboard.available_teams} of {dashboard.total_teams} teams available for deployment
               </p>
             </div>

@@ -1,6 +1,8 @@
 """Deterministic ReportLab PDF generation for operational mission reports."""
 from datetime import UTC, datetime
+from io import BytesIO
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -37,6 +39,31 @@ def _detail_table(rows: list[tuple[str, object]]):
     table = Table([[Paragraph(f'<b>{label}</b>', getSampleStyleSheet()['BodyText']), Paragraph(str(value if value is not None else 'Not recorded'), getSampleStyleSheet()['BodyText'])] for label, value in rows], colWidths=[50 * mm, 120 * mm])
     table.setStyle(TableStyle([('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f0f9ff')), ('GRID', (0, 0), (-1, -1), 0.25, colors.HexColor('#cbd5e1')), ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 6), ('RIGHTPADDING', (0, 0), (-1, -1), 6), ('TOPPADDING', (0, 0), (-1, -1), 5), ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
     return table
+
+
+def generate_prediction_report(prediction, site_name: str) -> bytes:
+    output = BytesIO()
+    styles = getSampleStyleSheet()
+    document = SimpleDocTemplate(output, pagesize=A4, rightMargin=20 * mm, leftMargin=20 * mm)
+    telemetry = prediction.telemetry
+    rows = [
+        ('Prediction', prediction.prediction_id),
+        ('Site', site_name),
+        ('Class', prediction.predicted_class),
+        ('Confidence', f'{prediction.confidence:.2%}' + (' (low confidence)' if prediction.low_confidence else '')),
+        ('Probabilities', ', '.join(f'{label}: {value:.2%}' for label, value in prediction.probabilities.items())),
+        ('Risk', prediction.risk),
+        ('Telemetry', 'Unavailable' if telemetry is None else f'SIMULATED: DHW {telemetry.dhw}, SST anomaly {telemetry.sst_anomaly}'),
+        ('Model', 'stub (stand-in output)' if prediction.model_version == 'stub' else prediction.model_version),
+        ('Timestamp', prediction.created_at.isoformat()),
+    ]
+    story = [OceanSentinelLogo(), Paragraph('Coral scan report', styles['Title']),
+             _detail_table([(label, escape(str(value))) for label, value in rows])]
+    for heading, items in [('Explanation', prediction.explanation), ('Recommended actions', prediction.recommended_actions)]:
+        story.append(Paragraph(heading, styles['Heading2']))
+        story.extend(Paragraph(escape(item), styles['BodyText']) for item in items)
+    document.build(story)
+    return output.getvalue()
 
 
 def generate_mission_report(output_path: Path, mission) -> None:

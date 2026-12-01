@@ -2,18 +2,6 @@ import Card from '../common/Card.jsx'
 import Badge from '../common/Badge.jsx'
 import EmptyState from '../common/EmptyState.jsx'
 
-const statusVariant = (status) => {
-  const normalized = (status || '').toUpperCase().replaceAll(' ', '_')
-  const map = {
-    IN_PROGRESS: 'success',
-    PLANNED: 'info',
-    COMPLETED: 'success',
-    SCHEDULED: 'info',
-    CANCELLED: 'danger',
-  }
-  return map[normalized] ?? 'info'
-}
-
 export default function MissionTimeline({ missions = [] }) {
   const timeline = [...missions]
     .filter((m) => m.scheduled_date || m.mission_date)
@@ -30,7 +18,7 @@ export default function MissionTimeline({ missions = [] }) {
           <div className="absolute left-11 sm:left-13 top-4 bottom-6 w-0.5 bg-gradient-to-b from-cyan-400/40 via-cyan-400/20 to-transparent -translate-x-1/2 pointer-events-none" />
 
           <ol className="space-y-6">
-            {timeline.map((mission, index) => {
+            {timeline.map((mission) => {
               const displayDate = mission.scheduled_date || mission.mission_date
               const statusText = (mission.status || 'Planned').replaceAll('_', ' ')
 
@@ -38,10 +26,7 @@ export default function MissionTimeline({ missions = [] }) {
                 <li key={mission.id} className="relative flex items-start gap-4 sm:gap-5">
                   {/* Timeline Marker Column */}
                   <div className="relative flex items-center justify-center shrink-0 size-6 mt-0.5 z-10">
-                    <span className="size-3 rounded-full border-2 border-cyan-400 bg-[#061325] shadow-[0_0_10px_rgba(56,189,248,0.6)]" />
-                    {index === 0 && (
-                      <span className="absolute size-3 animate-ping rounded-full bg-cyan-400/50" />
-                    )}
+                    <span className="size-3 rounded-full border-2 border-cyan-400 bg-[#061325]" />
                   </div>
 
                   {/* Content Column */}
@@ -62,7 +47,7 @@ export default function MissionTimeline({ missions = [] }) {
                     </div>
 
                     <div className="shrink-0 pt-1 sm:pt-0">
-                      <Badge variant={statusVariant(mission.status)}>
+                      <Badge>
                         {statusText}
                       </Badge>
                     </div>

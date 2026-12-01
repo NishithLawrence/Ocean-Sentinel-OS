@@ -1,5 +1,43 @@
 """Deterministic, explainable reef-risk rules with no external AI dependencies."""
 
+HIGH_PROBABILITY = 0.70
+MODERATE_PROBABILITY = 0.40
+CRITICAL_DHW = 8
+HIGH_DHW = 4
+MODERATE_DHW = 1
+SCAN_ACTIONS = {
+    'Critical': ['Prioritize an urgent field assessment', 'Notify the conservation response team'],
+    'High': ['Schedule inspection within 7 days', 'Increase monitoring to daily'],
+    'Moderate': ['Schedule a follow-up survey', 'Review changes in bleaching observations'],
+    'Low': ['Continue routine reef monitoring'],
+}
+
+
+def fuse_bleaching_risk(p_bleached: float, dhw: float | None) -> tuple[str, list[str], list[str]]:
+    def matches(probability_threshold: float, dhw_threshold: int) -> list[str]:
+        conditions = []
+        if p_bleached >= probability_threshold:
+            conditions.append(f'Bleached-class probability {p_bleached} is at least {probability_threshold:.2f}')
+        if dhw is not None and dhw >= dhw_threshold:
+            conditions.append(f'DHW {dhw} is at least {dhw_threshold}')
+        return conditions
+
+    conditions = matches(HIGH_PROBABILITY, CRITICAL_DHW)
+    if len(conditions) == 2:
+        level = 'Critical'
+    elif conditions := matches(HIGH_PROBABILITY, HIGH_DHW):
+        level = 'High'
+    elif conditions := matches(MODERATE_PROBABILITY, MODERATE_DHW):
+        level = 'Moderate'
+    else:
+        level = 'Low'
+        conditions = [f'Bleached-class probability {p_bleached} is below {MODERATE_PROBABILITY:.2f}']
+        if dhw is not None:
+            conditions.append(f'DHW {dhw} is below {MODERATE_DHW}')
+    if dhw is None:
+        conditions.append('Simulated telemetry was unavailable. Risk used the image probability alone.')
+    return level, conditions, SCAN_ACTIONS[level].copy()
+
 
 def _risk_level(score: int) -> str:
     if score >= 70:

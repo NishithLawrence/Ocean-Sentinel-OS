@@ -1,2 +1,10 @@
-const styles = { success: 'border-emerald-300/25 bg-emerald-400/12 text-emerald-200', warning: 'border-amber-300/25 bg-amber-400/12 text-amber-100', danger: 'border-rose-300/25 bg-rose-400/12 text-rose-100', info: 'border-cyan-300/25 bg-cyan-400/12 text-cyan-100' }
-export default function Badge({ variant = 'info', children }) { return <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[.68rem] font-bold uppercase tracking-wider ${styles[variant] ?? styles.info}`}>{children}</span> }
+const styles = {
+  success: 'border-risk-low bg-risk-low/10',
+  warning: 'border-risk-moderate bg-risk-moderate/10',
+  danger: 'border-risk-critical bg-risk-critical/10',
+  info: 'border-border bg-ocean-900',
+}
+
+export default function Badge({ variant = 'info', children }) {
+  return <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold text-ink ${styles[variant] ?? styles.info}`}>{children}</span>
+}
