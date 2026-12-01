@@ -70,7 +70,7 @@ export default function Login() {
             </p>
           </div>
           <div className="relative rounded-2xl border border-cyan-100/10 bg-cyan-300/5 p-5 text-sm text-ink">
-            Secure government network · System operational
+            Academic demonstration · Sign in with an authorized account
           </div>
         </div>
 

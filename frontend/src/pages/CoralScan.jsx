@@ -44,6 +44,7 @@ export default function CoralScan() {
   }
 
   function reset() {
+    if (picker.current) picker.current.value = ''
     setFile(null)
     setPreview(null)
     setDecodedUrl(null)
@@ -53,12 +54,13 @@ export default function CoralScan() {
 
   function selectFile(files) {
     if (pending.current || !files?.length) return
+    const count = files.length
+    const selected = files[0]
     reset()
-    if (files.length > 1) {
+    if (count > 1) {
       notify('Choose one coral image at a time.')
       return
     }
-    const selected = files[0]
     const message = validateScanFile(selected)
     if (message) notify(message)
     else setFile(selected)
@@ -124,12 +126,15 @@ export default function CoralScan() {
               }}
             >
               <ImagePlus aria-hidden="true" size={22} className="text-brand-2" />
-              <label htmlFor="scan-file" className="mt-2 block text-sm font-semibold text-ink">Choose or drop an image</label>
+              <p className="mt-2 text-sm font-semibold text-ink">Choose or drop an image</p>
               <p id="scan-file-help" className="mb-2 mt-1 text-xs text-muted">JPG, JPEG or PNG. Maximum 5 MB (5,242,880 bytes).</p>
               <input id="scan-file" ref={picker} type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png"
                 aria-describedby="scan-file-help" disabled={uploading}
-                className="block w-full min-w-0 text-sm text-ink file:mr-2 file:rounded-lg file:border file:border-border file:bg-ocean-900 file:px-3 file:py-2 file:font-semibold file:text-ink"
-                onChange={(event) => { selectFile(event.target.files); event.target.value = '' }} />
+                className="peer sr-only"
+                onChange={(event) => selectFile(event.target.files)} />
+              <label htmlFor="scan-file" className="inline-flex cursor-pointer rounded-lg border border-border bg-ocean-900 px-3 py-2 text-sm font-semibold text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-2">
+                {file ? 'Replace image' : 'Choose image'}
+              </label>
             </div>
             {currentPreview && (
               <div className="space-y-2">

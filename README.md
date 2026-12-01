@@ -1,435 +1,76 @@
-# 🌊 Ocean Sentinel OS
+# Ocean Sentinel OS
 
-> **Ocean Sentinel OS** is an AI-Assisted Marine Operations Platform that transforms environmental telemetry into actionable conservation decisions through explainable AI, intelligent mission planning, and real-time operational coordination.
+Ocean Sentinel OS is a university demonstration of coral image classification and reef operations. A React frontend connects to a FastAPI backend that runs a ResNet50 ONNX model and stores predictions in PostgreSQL. The model assists review; it has **not** been scientifically validated for operational conservation decisions.
 
----
+- [Production website](https://ocean-sentinel-os.vercel.app)
+- [Production API health](https://ocean-sentinel-api.onrender.com/health)
 
-# 📌 Project Overview
+## Features
 
-Coral reefs are among the world's most valuable ecosystems but face increasing threats from coral bleaching, rising sea temperatures, marine debris, and human activities.
+JWT login protects coral scans, scan history, authenticated PDF reports, reef data, missions, teams, alerts and analytics. Coral Scan accepts a JPEG or PNG up to 5 MiB and displays class probabilities, a low-confidence warning, risk explanation and the source of any **simulated** telemetry. History filters scans by site and UTC dates. The dashboard and reef map display stored demo data; simulated values are labelled. Administrative profile editing, password changes and remote session management are not available in this demo.
 
-Ocean Sentinel OS bridges the gap between environmental monitoring and field operations by combining environmental telemetry, explainable AI, mission planning, team coordination, analytics, and reporting into a single intelligent platform.
+## Stack and repository
 
-Instead of simply displaying reef statistics, the platform analyzes reef conditions, explains ecological risks, recommends conservation missions, suggests the most appropriate response team, and enables operators to deploy missions with a single click.
+| Path | Purpose |
+| --- | --- |
+| `backend/` | FastAPI, SQLAlchemy, psycopg 3, ONNX Runtime CPU, model downloader and tests |
+| `frontend/` | React, Vite, Tailwind, Leaflet and frontend utility tests |
+| `ml/` | Training documentation and local artifacts; model weights and dataset images are excluded from Git |
+| `datasets/` | Dataset provenance and rights notes |
+| `evaluation/` | Local-only M9 result tables and M10 browser evidence; excluded from this public commit except the safe demo checklist |
 
-The platform follows a **Human-in-the-Loop** approach where AI provides transparent recommendations while conservation officers retain complete operational control.
+Production hosts the static frontend on Vercel, the API on Render Free and PostgreSQL on Neon. The trained ONNX file is downloaded at Render build time from a private Hugging Face repository. The browser never connects to PostgreSQL or Hugging Face directly.
 
----
+## Local prerequisites and setup
 
-# ✨ Features
+Use Python 3.13, Node.js compatible with the Vite version in `frontend/package.json`, npm and a backend virtual environment. Copy `backend/.env.example` to the ignored `backend/.env` and `frontend/.env.example` to the ignored `frontend/.env.local`; replace placeholders privately. Do not commit environment files or enter credentials in frontend `VITE_` variables.
 
-## 🔐 Authentication
+Backend configuration names:
 
-- JWT Authentication
-- Secure Login
-- Protected API Routes
-- Role-based Authorization
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | SQLAlchemy SQLite URL for local work or Neon PostgreSQL URL with TLS in production |
+| `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` | JWT signing and lifetime; use a strong private production secret |
+| `CORS_ORIGINS` | Allowed frontend origins |
+| `ENVIRONMENT`, `DEMO_SEED` | Runtime validation and idempotent demo initialization |
+| `MODEL_MODE`, `MODEL_DOWNLOAD_URL`, `MODEL_SHA256`, `HF_TOKEN` | ONNX mode, approved HTTPS artifact, hash and private read-only Hugging Face access |
+| `ALLOW_EPHEMERAL_SQLITE` | Explicit opt-in for disposable SQLite in production only |
+| `EVALUATOR_EMAIL`, `EVALUATOR_PASSWORD` | Optional first-time evaluator provisioning; do not reset an existing account |
 
----
+Frontend configuration names: `VITE_API_BASE_URL` points to the backend `/api/v1`; `VITE_CARTO_BASEMAP_KEY` is the approved CARTO map key; `VITE_PREDICTION_MOCK` is for local UI fixtures only and must remain false in production. Never put database credentials or `HF_TOKEN` in `VITE_` variables.
 
-## 🪸 Reef Management
+From two PowerShell terminals:
 
-- Create, Update & Delete Reefs
-- Interactive Marine Map
-- Reef Details Dashboard
-- Coral Health Monitoring
-- Sea Surface Temperature Monitoring
-- Bleaching Alert Tracking
-- Ghost Net Distance Monitoring
-- Protected Area Tracking
-
----
-
-## 🤖 AI-Assisted Decision Support
-
-Ocean Sentinel OS analyzes environmental telemetry to generate intelligent operational recommendations.
-
-The AI evaluates:
-
-- Coral Health
-- Sea Surface Temperature
-- Bleaching Alerts
-- Ghost Net Distance
-- Protected Area Status
-
-AI outputs include:
-
-- Overall Risk Score
-- Conservation Priority
-- Bleaching Risk
-- Pollution Risk
-- Explainable Risk Contributors
-- AI Confidence Score
-- Human-readable Ecological Explanation
-- Recommended Mission Type
-- Suggested Response Team
-- Estimated Mission Duration
-- Expected Conservation Outcome
-
----
-
-## 🧠 Explainable AI
-
-Unlike traditional AI systems, Ocean Sentinel OS explains every recommendation.
-
-The AI displays:
-
-- Coral Health contribution
-- Sea Temperature contribution
-- Ghost Net contribution
-- Protected Area impact
-
-This enables conservation teams to understand **why** a recommendation was generated before taking action.
-
----
-
-## 🚀 AI-Assisted Mission Planning
-
-After analyzing a reef, Ocean Sentinel OS automatically recommends:
-
-- Mission Type
-- Mission Priority
-- Suggested Response Team
-- Estimated Duration
-- Expected Operational Outcome
-
-Operators can review the recommendation and deploy the mission directly from the dashboard with a single click.
-
----
-
-## 🚢 Mission Management
-
-- AI-Prefilled Mission Creation
-- Mission Planning
-- Team Assignment
-- Mission Priority
-- Mission Status Tracking
-- Schedule Management
-- Mission Timeline
-- Reef-specific Mission History
-- Live Dashboard Synchronization
-
----
-
-## 👥 Team Management
-
-- Team CRUD
-- Team Leader Management
-- Team Status
-- Member Count
-- Contact Information
-- AI Team Recommendation
-
----
-
-## 📊 Analytics Dashboard
-
-Monitor conservation operations through a centralized dashboard featuring:
-
-- Total Reefs
-- Active Missions
-- Available Teams
-- Average Coral Health
-- Mission Status Distribution
-- Coral Health Distribution
-- Team Specialization
-- Reefs by Country
-- Operational Overview
-
----
-
-## 📄 Report Generation
-
-Generate professional PDF reports containing:
-
-- Reef Details
-- Mission Information
-- Team Information
-- Coral Health
-- Mission Status
-- Executive Summary
-- AI Assessment Summary
-
----
-
-## 🚨 Alerts
-
-Automatically generates and stores reef conservation alerts for future review and operational planning.
-
----
-
-# 🔄 AI Conservation Workflow
-
-```text
-Select Reef
-      │
-      ▼
-Analyze Environmental Telemetry
-      │
-      ▼
-AI Risk Assessment
-      │
-      ▼
-Explainable AI Analysis
-      │
-      ▼
-Operational Recommendation
-      │
-      ▼
-Deploy Mission
-      │
-      ▼
-Dashboard Updates Instantly
-```
-
----
-
-# 🏗 System Architecture
-
-```text
-                    React Frontend
-                           │
-                           │ REST API
-                           ▼
-                  FastAPI Backend
-                           │
-        ┌──────────────────┼──────────────────┐
-        │                  │                  │
-        ▼                  ▼                  ▼
- SQLite Database   AI Recommendation     PDF Reports
-                  & Explainability
-```
-
----
-
-# 🛠 Tech Stack
-
-## Frontend
-
-- React
-- Vite
-- Tailwind CSS
-- React Router
-- Axios
-- Recharts
-- Leaflet
-
-## Backend
-
-- FastAPI
-- SQLAlchemy
-- SQLite
-- Pydantic
-- JWT Authentication
-- ReportLab
-
-## AI
-
-- Deterministic AI Risk Engine
-- Explainable AI
-- Mission Recommendation Engine
-- Operational Decision Support
-
-## Tools
-
-- Git
-- GitHub
-- Swagger UI
-
----
-
-# 📂 Project Structure
-
-```text
-Ocean-Sentinel-OS/
-
-├── backend/
-│   ├── app/
-│   │   ├── ai/
-│   │   ├── auth/
-│   │   ├── models/
-│   │   ├── repositories/
-│   │   ├── routers/
-│   │   ├── schemas/
-│   │   ├── services/
-│   │   ├── reports/
-│   │   └── static/
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── layouts/
-│   │   ├── pages/
-│   │   ├── routes/
-│   │   └── services/
-│
-└── datasets/
-```
-
----
-
-# 🚀 Installation
-
-## Clone Repository
-
-```bash
-git clone https://github.com/NishithLawrence/Ocean-Sentinel-OS.git
-
-cd Ocean-Sentinel-OS
-```
-
----
-
-## Backend
-
-```bash
-cd backend
-
+```powershell
+cd D:\Ocean_os\backend
 python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-pip install -r requirements.txt
-
-uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Backend
-
-```
-http://127.0.0.1:8000
-```
-
-Swagger
-
-```
-http://127.0.0.1:8000/docs
+```powershell
+cd D:\Ocean_os\frontend
+npm.cmd ci
+npm.cmd run dev -- --host 127.0.0.1 --port 5173
 ```
 
----
+Open `http://127.0.0.1:5173/` and check `http://127.0.0.1:8000/health`. Local SQLite is supported. To use the real ONNX model locally, obtain the authorized private artifact through the documented downloader, set `MODEL_MODE=onnx` and the verified hash, and keep the model outside Git.
 
-## Frontend
+## Tests
 
-```bash
-cd frontend
-
-npm install
-
-npm run dev
+```powershell
+cd D:\Ocean_os\backend
+.\.venv\Scripts\python.exe -m pytest -q
+cd D:\Ocean_os\frontend
+node --test src/utils/*.test.js
+npm.cmd run build
+npm.cmd run lint
 ```
 
-Frontend
+The M9 production integration results used synthetic images and sequential requests: 30/30 warm and 50/50 reliability predictions succeeded, with median backend latency of 3,218 ms. The raw result tables remain local under `evaluation/` and are excluded from this public commit. These results measure API reliability and latency, **not** classification accuracy. Usability results require real participants.
 
-```
-http://localhost:5173
-```
+## Deployment and limits
 
----
+See [DEPLOY.md](DEPLOY.md) for the Render build and start commands, required production variables and rollback procedure. The deployed commit verified before M10 was `7e009ce`. M10 changes on the feature branch are not yet merged or deployed. Render Free can sleep after inactivity; the observed M9 first-login duration after 16 idle minutes was 49.97 seconds. Exact Render RAM use was not measured.
 
-# 🔑 Environment Variables
-
-Backend `.env`
-
-```env
-DATABASE_URL=sqlite:///./ocean_sentinel.db
-
-SECRET_KEY=YOUR_SECRET_KEY
-
-ALGORITHM=HS256
-
-ACCESS_TOKEN_EXPIRE_MINUTES=60
-```
-
-Frontend `.env`
-
-```env
-VITE_API_BASE_URL=https://ocean-sentinel-api.onrender.com/api/v1
-```
-
----
-
-# 📡 API Modules
-
-- Authentication
-- Users
-- Reefs
-- Missions
-- Teams
-- Analytics
-- Reports
-- Alerts
-- AI Risk Assessment
-
----
-
-# 📸 Screenshots
-
-- Login
-- Dashboard
-- Interactive Marine Map
-- AI Conservation Recommendation
-- Explainable AI
-- Mission Deployment
-- Mission Timeline
-- Analytics Dashboard
-- PDF Reports
-
----
-
-# 🎯 Problem Statement
-
-Marine conservation teams often collect vast amounts of environmental data but still rely on manual interpretation to decide where to deploy limited field resources.
-
-Traditional dashboards visualize reef conditions but do not assist responders in determining:
-
-- Which reef needs immediate attention?
-- Why is the reef at risk?
-- What mission should be deployed?
-- Which response team is best suited?
-
-Ocean Sentinel OS bridges this gap through AI-assisted operational decision support.
-
----
-
-# 💡 Solution
-
-Ocean Sentinel OS converts raw environmental telemetry into actionable conservation operations by:
-
-- Assessing ecological risk
-- Explaining AI reasoning
-- Recommending conservation missions
-- Suggesting response teams
-- Supporting human decision-making
-- Synchronizing operational dashboards in real time
-
----
-
-# 🔮 Future Enhancements
-
-- NOAA Weather API Integration
-- Allen Coral Atlas Integration
-- Satellite Image Analysis
-- Drone-assisted Reef Inspection
-- IoT Marine Sensor Integration
-- Predictive Coral Bleaching Models
-- AI-generated Conservation Reports
-- Multi-region Deployment
-
----
-
-# 👨‍💻 Author
-
-**Nishith Lawrence**
-
-B.Tech Student | AI & Full Stack Developer
-
-GitHub:
-https://github.com/NishithLawrence
-
----
-
-# 📄 License
-
-This project is licensed under the MIT License.
+The dataset is a strong match to [Healthy and Bleached Corals Image Classification](https://www.kaggle.com/datasets/vencerlanz09/healthy-and-bleached-corals-image-classification), but the original archive was not available for hash comparison. Individual Flickr photograph licenses and permission to host the trained model remain unverified. Keep the model repository private. Local dataset notes and the model card retain measured training metrics and further limitations; those files are excluded from this public commit.

@@ -1,8 +1,10 @@
 # Deploy Ocean Sentinel OS
 
-**Status: Neon integration, private model download verification and local acceptance completed; Render/Vercel deployment and memory testing remain pending approval.** This is a noncommercial university demonstration. It uses Vercel for the Vite SPA, Render for one FastAPI/ONNX Runtime CPU worker, and Neon for persistent PostgreSQL. The browser sends HTTPS API requests directly to Render. Prediction PDFs are generated from persisted rows.
+**Status (2026-12-01): The Render backend and Vercel frontend are live at deployed commit `7e009ce`. Neon PostgreSQL is connected, and the private Hugging Face ONNX artifact loads in production. M10 changes remain on the feature branch and require separate merge and deployment approval.** This is a noncommercial university demonstration. It uses Vercel for the Vite SPA, Render for one FastAPI/ONNX Runtime CPU worker, and Neon for persistent PostgreSQL. The browser sends HTTPS API requests directly to Render. Prediction PDFs are generated from persisted rows.
 
-Read-only checks returned HTTP 200 for the existing Vercel landing page and direct Coral Scan path. The existing Render health response returned HTTP 200 with `status: ok` and no model readiness fields. The public GitHub Releases API returned an empty list. These checks did not establish the live branch, plan, environment, or current deployed scan workflow.
+Production: [website](https://ocean-sentinel-os.vercel.app) · [API health](https://ocean-sentinel-api.onrender.com/health). The production `/health` check returned HTTP 200 with `status=ok`, `model_loaded=true`, `model_version=resnet50-v1`, and `mode=onnx`. The M9 measurements recorded 30/30 successful warm predictions, 50/50 successful separate reliability predictions, and 7/7 functional checks. Warm backend latency was 3,218 ms median and 4,331 ms p95; total request time was 3,772.54 ms median and 4,960.11 ms p95. After 16 minutes without benchmark traffic, first login took 49,965.91 ms and the login-to-first-prediction workflow took 55,155.97 ms. Raw result tables remain local under `evaluation/`. The service sleeping was inferred, not independently proven. Exact Render Free RAM consumption remains unmeasured because usable service memory metrics were unavailable. These synthetic-image tests do not establish scientific model accuracy.
+
+Earlier read-only checks of Vercel and Render predated the verified deployment and M9 acceptance results above. The M10 local polish work has not yet been deployed. Dataset photograph rights and permission to host the trained model remain unverified; private hosting does not resolve those rights.
 
 ## 1. Prerequisites and free hosting
 
@@ -35,7 +37,7 @@ The root and frontend Vercel rewrite configs both target `/index.html`. The root
 
 ## 3. Model distribution and integrity
 
-The private artifact source is `https://huggingface.co/NishithLawrence/ocean-sentinel-resnet50/resolve/main/model.onnx`. The operator reports that the model upload completed at Hugging Face commit `54c129e`. A live authenticated download finished in 10.93 seconds; the downloaded file was 93,967,653 bytes, matched SHA-256 `4e0ffaf01b94d93f769b5020ab3e9ded2c81c979b990e124eaff171675b600fb`, loaded with ONNX Runtime CPU and produced inference output identical to the local model (maximum difference 0.0). The repository-specific read-only `HF_TOKEN` belongs only in Render's private environment settings. Dataset source, licence, labelling provenance and redistribution permission remain unverified; do not infer them from the successful private upload or download. Keep the GitHub repository visibility unchanged. Other approved HTTPS artifact URLs remain supported without Hugging Face authentication.
+The private artifact source is `https://huggingface.co/NishithLawrence/ocean-sentinel-resnet50/resolve/main/model.onnx`. The operator reports that the model upload completed at Hugging Face commit `54c129e`. A live authenticated download finished in 10.93 seconds; the downloaded file was 93,967,653 bytes, matched SHA-256 `4e0ffaf01b94d93f769b5020ab3e9ded2c81c979b990e124eaff171675b600fb`, loaded with ONNX Runtime CPU and produced inference output identical to the local model (maximum difference 0.0). The repository-specific read-only `HF_TOKEN` belongs only in Render's private environment settings. The training dataset has a strong public source match, but its original archive, individual photograph licences, labelling provenance and model hosting permission remain unverified. Keep the GitHub repository visibility unchanged. Other approved HTTPS artifact URLs remain supported without Hugging Face authentication.
 
 | Local artifact | Bytes | SHA-256 |
 |---|---:|---|
@@ -118,19 +120,15 @@ Vite environment variables are visible to the browser. Store backend secrets, Po
 
 ## 8. Git publication status
 
-The reviewed application integration (`f2a4637`), team recommendation fix (`351cbc7`) and authenticated private model downloader (`c9e5f55`) are published on `feature/app`. The manual mission team validation correction is uncommitted. Review its source, tests, documentation and exact staged snapshot before any later commit or push. Keep `ml/examples.png`, `ml/split.csv`, `backend/models/model.onnx`, private environment files and databases out of Git while provenance and access remain unresolved. Confirm the actual Render and Vercel deployment settings before merging into `main`; a feature branch push must not trigger an unintended deployment.
+The reviewed integration, team recommendation fix, private model downloader and manual mission team validation correction are on `main` at `7e009ce`. The Render and Vercel applications are live at that commit. M10 polish is isolated on `codex/m10-polish` and has not been merged or deployed. Keep `ml/examples.png`, `ml/split.csv`, `backend/models/model.onnx`, private environment files and databases out of Git while provenance and access remain unresolved.
 
 ## 9. Dashboard handoff and deployment order
 
-1. Reuse the already-provisioned free Neon project. Copy its pooled TLS DSN privately into the existing Render service when deployment is approved.
-2. Review the still-unverified training dataset provenance, licence and artifact redistribution rights. The operator reports that the verified `model.onnx` is available in the approved private Hugging Face repository. Configure the private artifact URL, checksum and read-only token in Render without exposing the token.
-3. Open the existing Render service and confirm its repository, branch, free plan and domain. Keep automatic deploys off while preparing.
-4. Set its root, build, start and health path as specified above. Add the backend variables privately. The existing Neon evaluator does not require reprovisioning.
-5. After deploy approval, manually deploy the reviewed commit. In logs, verify the artifact was downloaded or already matched, startup completed, and the CPU model ready line appeared. Check for database errors or restart loops.
-6. Verify `/health` and record the actual JSON. Check Render memory metrics during startup, after model load, first scan, a few sequential scans, a PDF download and after requests settle.
-7. Configure the existing Vercel project's production environment and root. Confirm the Render HTTPS URL and the CORS origin match the deployed frontend. Deploy only after approval and after ONNX readiness is confirmed.
-8. Use an independent fresh browser. Open `/coral-scan` directly, sign in as the evaluator, confirm route restoration, load a site and upload an authorized JPEG or PNG. Check both probabilities, risk and actions, simulated telemetry, and `resnet50-v1`. Download and open the PDF. Confirm the scan remains in History after refresh.
-9. Check Dashboard and CARTO map, signed-out and cross-owner restrictions, sign-out, fresh independent-tab isolation, and 390 px layout. Capture deployed status, measured memory and the actual response. Verify persistence across a redeploy only after separate approval.
+1. Reuse the already-provisioned Neon database, production Render service, Vercel project and private Hugging Face artifact. Do not reprovision the evaluator or reset records.
+2. Review the M10 branch diff, secret audit, tests and local responsive browser evidence before merge or deployment approval.
+3. Keep automatic deploys off. If approved, merge the reviewed M10 change into `main`, deploy the frontend and verify that the backend remains at a compatible API version.
+4. In a fresh browser, sign in as the evaluator, inspect dashboard and map, scan an authorized JPEG or PNG, review the simulated-telemetry label, download the PDF and find the scan in History after refresh.
+5. Complete two clean deployed demo runs and a private backup recording. Roll back to the prior known-good Vercel deployment if the M10 frontend fails. Keep Neon records intact.
 
 ## 10. Health, demo warm-up and memory
 
@@ -152,12 +150,12 @@ Expected successful response:
 
 | Cloud phase | Render service memory |
 |---|---|
-| Before initialization, where visible | Pending approved deploy |
-| Model loaded | Pending approved deploy |
-| First prediction | Pending approved deploy |
-| Repeated sequential predictions | Pending approved deploy |
-| PDF generation | Pending approved deploy |
-| Settled after requests | Pending approved deploy |
+| Before initialization, where visible | Unmeasured on Render Free |
+| Model loaded | Unmeasured on Render Free |
+| First prediction | Unmeasured on Render Free |
+| Repeated sequential predictions | Unmeasured on Render Free |
+| PDF generation | Unmeasured on Render Free |
+| Settled after requests | Unmeasured on Render Free |
 
 Record timestamps, service/container metric and graph interval. If available on the platform, record process RSS separately. Free service metrics may be too coarse to resolve short peaks. Watch for process OOMs and restarts. The ONNX file size and local Windows measurements do not establish whether the model fits within the 512 MB service cap.
 
@@ -179,4 +177,4 @@ Record timestamps, service/container metric and graph interval. If available on 
 - A production-settings run using an explicitly opted-in temporary SQLite database loaded the actual pinned ONNX artifact and returned HTTP 200 for evaluator login, prediction, filtered history, and PDF. The repeated seed left 11 reefs, one ordinary evaluator, one simulated observation and zero predictions before the test upload.
 - The frontend build and lint exited successfully; the build reported a chunk-size advisory and lint reported two warnings. The simulated Vercel production build rejected an HTTP loopback API URL and rejected mock mode. It succeeded with the approved-format HTTPS URL and mock disabled.
 - Neon CLI initialization and Postgres-only deployment completed. A live psycopg/TLS connection, eight tables, 11 reefs, one simulated observation, password hashing, evaluator login, real ONNX prediction persistence, ownership restrictions, history and PDF were verified. Prediction ID 1 remained accessible after restarting an isolated backend. The user reported a passing manual browser scan, history with three saved predictions and an opened PDF. The original SQLite database and model artifact were unchanged.
-- Private Hugging Face download and CPU inference parity passed locally. Render build-time retrieval, service memory, proxy trust and the deployed Render/Vercel workflow remain pending approval and verification.
+- Private Hugging Face download and CPU inference parity passed locally. The live Render health response confirms the ONNX model loaded, and M9 production API tests passed; exact service memory remains unmeasured. The separate M9 cold workflow is recorded above; raw results remain local. Two M10 deployed demo runs and real-participant usability testing remain pending.

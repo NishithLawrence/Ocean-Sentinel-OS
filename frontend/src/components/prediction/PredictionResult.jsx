@@ -2,6 +2,7 @@ import Card from '../common/Card.jsx'
 import RiskBadge from '../common/RiskBadge.jsx'
 import Button from '../common/Button.jsx'
 import PredictionDownload from './PredictionDownload.jsx'
+import { formatExplanation } from '../../utils/formatExplanation.js'
 
 const percent = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 })
 
@@ -16,7 +17,7 @@ export default function PredictionResult({ result, onReset }) {
           <p className="text-2xl font-bold capitalize text-ink">{result.class}</p>
           <p className="mt-1 text-sm text-muted">Confidence <strong className="font-mono text-ink">{percent.format(confidence)}</strong></p>
         </div>
-        {low_confidence && <p role="status" className="rounded-lg border border-risk-moderate bg-risk-moderate/10 p-3 text-sm font-semibold text-ink">Low confidence: retake the photo in better light</p>}
+        {low_confidence && <p role="status" className="rounded-lg border border-risk-moderate bg-risk-moderate/10 p-3 text-sm font-semibold text-ink">Low confidence: the classification is uncertain. Retake the photo in better light and verify the result before using it.</p>}
         <section className="space-y-2" aria-label="Class probabilities">
           <h3 className="font-semibold text-ink">Class probabilities</h3>
           {Object.entries(probabilities).map(([name, value]) => (
@@ -32,7 +33,7 @@ export default function PredictionResult({ result, onReset }) {
           ))}
         </section>
         <section>
-          <h3 className="font-semibold text-ink">Environmental telemetry</h3>
+          <h3 className="font-semibold text-ink">{telemetry ? 'Assessment with simulated environmental telemetry' : 'Image-only assessment'}</h3>
           {telemetry ? (
             <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
               <div><dt className="text-muted">Degree Heating Weeks (DHW)</dt><dd className="font-mono">{telemetry.dhw ?? '--'}</dd></div>
@@ -44,7 +45,7 @@ export default function PredictionResult({ result, onReset }) {
         {[['Explanation', explanation], ['Recommended actions', recommended_actions]].map(([heading, items]) => (
           <section key={heading}>
             <h3 className="font-semibold text-ink">{heading}</h3>
-            {items.length ? <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-muted">{items.map((item, index) => <li key={index}>{item}</li>)}</ul>
+            {items.length ? <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-muted">{items.map((item, index) => <li key={index}>{formatExplanation(item)}</li>)}</ul>
               : <p className="mt-1 text-sm text-muted">None returned for this scan.</p>}
           </section>
         ))}
