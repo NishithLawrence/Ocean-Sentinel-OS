@@ -8,6 +8,7 @@ import LoadingSpinner from '../common/LoadingSpinner.jsx'
 import DeployMissionModal from '../mission/DeployMissionModal.jsx'
 import { reefService } from '../../services/reefService.js'
 import { teamService } from '../../services/teamService.js'
+import { NO_SUITABLE_TEAM, suggestedTeam } from '../../utils/teamRecommendation.js'
 
 
 export default function AiConservationRecommendation({ reef, onMissionDeployed }) {
@@ -117,8 +118,7 @@ export default function AiConservationRecommendation({ reef, onMissionDeployed }
 
   const priority = (opRec.priority ?? (overallRisk === 'Critical' ? 'CRITICAL' : overallRisk === 'High' ? 'HIGH' : overallRisk === 'Medium' ? 'MEDIUM' : 'LOW')).toUpperCase()
 
-  // Match suggested team
-  const matchedTeam = teams.find((t) => t.id === opRec.suggested_team_id) ?? teams[0]
+  const matchedTeam = suggestedTeam(teams, opRec)
 
   return (
     <Card
@@ -225,7 +225,7 @@ export default function AiConservationRecommendation({ reef, onMissionDeployed }
 
             <div className="rounded-xl bg-slate-800/60 p-3">
               <p className="text-slate-400 font-medium">Suggested Team</p>
-              <p className="mt-1 font-semibold text-ink text-sm">{matchedTeam?.team_name ?? 'No team available'}</p>
+              <p className="mt-1 font-semibold text-ink text-sm">{matchedTeam?.team_name ?? NO_SUITABLE_TEAM}</p>
               {matchedTeam?.specialization && <p className="text-xs text-muted">{matchedTeam.specialization}</p>}
             </div>
 

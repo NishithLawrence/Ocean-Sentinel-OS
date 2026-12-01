@@ -5,6 +5,7 @@ Generates risk explainability (contributors breakdown, human-readable explanatio
 and operational mission recommendations (objectives, duration, team selection).
 """
 from typing import Any
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ai.risk_engine import assess_reef
@@ -118,23 +119,24 @@ def generate_ai_recommendation(reef: Any, db: Session | None = None) -> dict[str
     score = assessment['risk_score']
     priority = "CRITICAL" if score >= 70 else "HIGH" if score >= 50 else "MEDIUM" if score >= 25 else "LOW"
 
-    # Select appropriate team from DB if available
-    suggested_team_id = 1
-    suggested_team_name = "Team Alpha"
+    # Recommend only a real, available team with the required specialization.
+    matched = None
     if db is not None:
-        teams = db.query(Team).all()
-        if teams:
-            matched = next((t for t in teams if target_spec.lower() in t.specialization.lower()), None)
-            if not matched:
-                matched = next((t for t in teams if t.availability), teams[0])
-            suggested_team_id = matched.id
-            suggested_team_name = matched.team_name
+        matched = db.scalar(
+            select(Team).where(
+                Team.specialization.ilike(f'%{target_spec}%'),
+                Team.availability.is_(True),
+                Team.status == 'Available',
+                Team.member_count > 0,
+            ).order_by(Team.id).limit(1)
+        )
 
     operational_recommendation = {
         'mission_type': mission_type,
         'priority': priority,
-        'suggested_team_id': suggested_team_id,
-        'suggested_team_name': suggested_team_name,
+        'suggested_team_id': matched.id if matched else None,
+        'suggested_team_name': matched.team_name if matched else None,
+        'team_message': None if matched else 'No suitable team available.',
         'estimated_duration': duration,
         'expected_outcome': outcomes,
         'suggested_title': f"{mission_type} - {reef.reef_name}",

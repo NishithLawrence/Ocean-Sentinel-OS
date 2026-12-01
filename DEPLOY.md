@@ -115,7 +115,7 @@ Vite environment variables are visible to the browser. Store backend secrets, Po
 
 ## 8. Reviewed Git publication plan
 
-**Review and obtain explicit approval before each commit, push, merge, release publication or production deploy.** No individual M2–M7 commits exist yet. A reviewed integration commit is defensible. The original reef assessment schema/service changes and recommendation service are included together because the service imports the recommendation implementation and returns its added schema fields. Review the fallback team suggestion before publication. Keep `ml/examples.png`, `ml/split.csv` and `backend/models/model.onnx` out of Git while dataset rights are unresolved.
+**Review and obtain explicit approval before each commit, push, merge, release publication or production deploy.** The M2–M8 integration was committed locally on `feature/app` as `f2a4637`. The follow-up team recommendation fix requires a separate reviewed commit. A team is recommended only when its specialization matches and it is available with members; otherwise the response has null team fields and says "No suitable team available." Keep `ml/examples.png`, `ml/split.csv` and `backend/models/model.onnx` out of Git while dataset rights are unresolved.
 
 Review at repository root. Close or disable automatic production and preview deployment paths before any publication. Verify Render Auto-Deploy Off and Vercel Git production/preview behavior in the dashboards. If a push would trigger an unapproved deployment, postpone the push.
 
@@ -200,7 +200,7 @@ Record timestamps, service/container metric and graph interval. If available on 
 
 ## 12. Local regression results
 
-- Backend `python -m pytest -q` returned 47 passed with two existing deprecation warnings. `pip check` found no broken requirements.
+- Backend `python -m pytest -q` returned 55 passed after the team recommendation regression tests, with two existing deprecation warnings. `pip check` found no broken requirements.
 - The binary-only resolver downloaded the CPython 3.13 x86-64 Linux runtime wheels, including ONNX Runtime CPU and psycopg binary. This checked dependency availability. It did not run a Render Linux container.
 - A production-settings run using an explicitly opted-in temporary SQLite database loaded the actual pinned ONNX artifact and returned HTTP 200 for evaluator login, prediction, filtered history, and PDF. The repeated seed left 11 reefs, one ordinary evaluator, one simulated observation and zero predictions before the test upload.
 - The frontend build and lint exited successfully. The simulated Vercel production build rejected an HTTP loopback API URL and rejected mock mode. It succeeded with the approved-format HTTPS URL and mock disabled.

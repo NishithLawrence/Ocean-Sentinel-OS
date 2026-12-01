@@ -3,6 +3,7 @@ import toast from 'react-hot-toast'
 import Button from '../common/Button.jsx'
 import Modal from '../common/Modal.jsx'
 import { missionService } from '../../services/missionService.js'
+import { eligibleTeams, NO_SUITABLE_TEAM, suggestedTeam } from '../../utils/teamRecommendation.js'
 
 export default function DeployMissionModal({
   isOpen,
@@ -28,7 +29,7 @@ export default function DeployMissionModal({
       const defaultTitle = op.suggested_title ?? `Conservation Mission - ${reef.reef_name}`
       const defaultDesc = op.suggested_description ?? `AI-recommended mission for ${reef.reef_name}. Telemetry: Coral Health ${reef.coral_health}%, SST ${reef.sea_temperature}°C.`
       const defaultPriority = (op.priority ?? 'HIGH').toUpperCase()
-      const defaultTeamId = op.suggested_team_id ?? (teams.length > 0 ? teams[0].id : 1)
+      const defaultTeamId = suggestedTeam(teams, op)?.id ?? ''
 
       setFormData({
         title: defaultTitle,
@@ -43,19 +44,26 @@ export default function DeployMissionModal({
 
   if (!isOpen || !reef) return null
 
+  const availableTeams = eligibleTeams(teams)
+  const selectedTeam = availableTeams.find((team) => String(team.id) === formData.assigned_team)
+
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (!selectedTeam) {
+      toast.error(NO_SUITABLE_TEAM)
+      return
+    }
     setSubmitting(true)
     try {
       const payload = {
         title: formData.title,
         description: formData.description,
         reef_id: Number(formData.reef_id),
-        assigned_team: Number(formData.assigned_team),
+        assigned_team: selectedTeam.id,
         priority: formData.priority,
         status: 'PLANNED',
         scheduled_date: formData.scheduled_date,
@@ -145,14 +153,16 @@ export default function DeployMissionModal({
               name="assigned_team"
               value={formData.assigned_team}
               onChange={handleChange}
+              required
+              disabled={availableTeams.length === 0}
               className="mt-1 block w-full rounded-xl border border-cyan-500/30 bg-slate-900/80 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
             >
-              {teams.map((t) => (
+              <option value="">{availableTeams.length === 0 ? NO_SUITABLE_TEAM : 'Select an available team'}</option>
+              {availableTeams.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.team_name} ({t.specialization})
                 </option>
               ))}
-              {teams.length === 0 && <option value="1">Team Alpha</option>}
             </select>
           </div>
         </div>
@@ -175,7 +185,7 @@ export default function DeployMissionModal({
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" disabled={submitting}>
+          <Button type="submit" disabled={submitting || !selectedTeam}>
             {submitting ? 'Deploying...' : 'Create Mission'}
           </Button>
         </div>
