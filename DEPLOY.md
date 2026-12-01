@@ -1,6 +1,6 @@
 # Deploy Ocean Sentinel OS
 
-**Status: Neon integration and local acceptance completed; application code is published on `feature/app`, while private model distribution and Render/Vercel deployment remain pending approval.** This is a noncommercial university demonstration. It uses Vercel for the Vite SPA, Render for one FastAPI/ONNX Runtime CPU worker, and Neon for persistent PostgreSQL. The browser sends HTTPS API requests directly to Render. Prediction PDFs are generated from persisted rows.
+**Status: Neon integration, private model download verification and local acceptance completed; Render/Vercel deployment and memory testing remain pending approval.** This is a noncommercial university demonstration. It uses Vercel for the Vite SPA, Render for one FastAPI/ONNX Runtime CPU worker, and Neon for persistent PostgreSQL. The browser sends HTTPS API requests directly to Render. Prediction PDFs are generated from persisted rows.
 
 Read-only checks returned HTTP 200 for the existing Vercel landing page and direct Coral Scan path. The existing Render health response returned HTTP 200 with `status: ok` and no model readiness fields. The public GitHub Releases API returned an empty list. These checks did not establish the live branch, plan, environment, or current deployed scan workflow.
 
@@ -35,7 +35,7 @@ The root and frontend Vercel rewrite configs both target `/index.html`. The root
 
 ## 3. Model distribution and integrity
 
-The planned private artifact source is `https://huggingface.co/NishithLawrence/ocean-sentinel-resnet50/resolve/main/model.onnx`. The repository-specific read-only `HF_TOKEN` belongs only in Render's private environment settings. The user must place the verified artifact in that private repository separately; this integration does not upload it or establish that it is available. Review dataset provenance, redistribution rights and the model card before any publication. Keep the GitHub repository visibility unchanged. Other approved HTTPS artifact URLs remain supported without Hugging Face authentication.
+The private artifact source is `https://huggingface.co/NishithLawrence/ocean-sentinel-resnet50/resolve/main/model.onnx`. The operator reports that the model upload completed at Hugging Face commit `54c129e`. A live authenticated download finished in 10.93 seconds; the downloaded file was 93,967,653 bytes, matched SHA-256 `4e0ffaf01b94d93f769b5020ab3e9ded2c81c979b990e124eaff171675b600fb`, loaded with ONNX Runtime CPU and produced inference output identical to the local model (maximum difference 0.0). The repository-specific read-only `HF_TOKEN` belongs only in Render's private environment settings. Dataset source, licence, labelling provenance and redistribution permission remain unverified; do not infer them from the successful private upload or download. Keep the GitHub repository visibility unchanged. Other approved HTTPS artifact URLs remain supported without Hugging Face authentication.
 
 | Local artifact | Bytes | SHA-256 |
 |---|---:|---|
@@ -102,6 +102,8 @@ A missing artifact or checksum mismatch leaves the inference service degraded if
 
 The deployment deliberately leaves forwarded-address handling disabled until the immediate Render proxy peers and trusted ingress behavior are confirmed. Login throttling remains enforced, though clients sharing a proxy may share a quota. Prediction throttling is keyed by authenticated user ID. In-memory limits reset on restart and each worker tracks its own counters. Keep one worker and never configure blanket forwarding trust. Verify the cloud ingress settings against official provider guidance before choosing an allowlist. [Render proxy guidance](https://render.com/articles/how-render-handles-ddos-attacks)
 
+Manual mission create and team reassignment validate the referenced team in the database. Missing teams, unavailable teams and teams with no members return HTTP 422 without creating or reassigning a mission. This validation does not automatically assign a team.
+
 ## 7. Vercel settings
 
 Reuse the existing Ocean Sentinel OS project and verify its Git source, production branch and aliases in the dashboard. Configure root `frontend`, framework Vite, Node 24.x, install `npm ci`, build `npm run build`, output `dist`, and production branch `main` once approved. The SPA rewrite covers `/login`, `/dashboard`, `/coral-scan`, `/history`, and `/reports`. Verify route restoration from a signed-out production browser.
@@ -116,12 +118,12 @@ Vite environment variables are visible to the browser. Store backend secrets, Po
 
 ## 8. Git publication status
 
-The reviewed application integration (`f2a4637`) and team recommendation fix (`351cbc7`) are published on `feature/app`. The current private model downloader change is uncommitted. Review the source, tests, documentation and exact staged snapshot before any later commit or push. Keep `ml/examples.png`, `ml/split.csv`, `backend/models/model.onnx`, private environment files and databases out of Git while provenance and access remain unresolved. Confirm the actual Render and Vercel deployment settings before merging into `main`; a feature branch push must not trigger an unintended deployment.
+The reviewed application integration (`f2a4637`), team recommendation fix (`351cbc7`) and authenticated private model downloader (`c9e5f55`) are published on `feature/app`. The manual mission team validation correction is uncommitted. Review its source, tests, documentation and exact staged snapshot before any later commit or push. Keep `ml/examples.png`, `ml/split.csv`, `backend/models/model.onnx`, private environment files and databases out of Git while provenance and access remain unresolved. Confirm the actual Render and Vercel deployment settings before merging into `main`; a feature branch push must not trigger an unintended deployment.
 
 ## 9. Dashboard handoff and deployment order
 
 1. Reuse the already-provisioned free Neon project. Copy its pooled TLS DSN privately into the existing Render service when deployment is approved.
-2. Review the training dataset provenance and artifact redistribution rights. Ensure the verified `model.onnx` is available in the approved private Hugging Face repository through a separately authorized action. Configure the private artifact URL, checksum and read-only token in Render without exposing the token.
+2. Review the still-unverified training dataset provenance, licence and artifact redistribution rights. The operator reports that the verified `model.onnx` is available in the approved private Hugging Face repository. Configure the private artifact URL, checksum and read-only token in Render without exposing the token.
 3. Open the existing Render service and confirm its repository, branch, free plan and domain. Keep automatic deploys off while preparing.
 4. Set its root, build, start and health path as specified above. Add the backend variables privately. The existing Neon evaluator does not require reprovisioning.
 5. After deploy approval, manually deploy the reviewed commit. In logs, verify the artifact was downloaded or already matched, startup completed, and the CPU model ready line appeared. Check for database errors or restart loops.
@@ -161,7 +163,7 @@ Record timestamps, service/container metric and graph interval. If available on 
 
 ## 11. Troubleshooting and rollback
 
-- **Build fails or hash differs** — verify the approved release, checksum, access and HTTPS URL. Fix the build rather than substituting weights.
+- **Build fails or hash differs** — verify access to the approved private Hugging Face artifact, the read-only token, checksum and HTTPS URL. Fix the build rather than substituting weights.
 - **Degraded model health** — inspect the startup log for missing file, hash mismatch or ONNX/metadata initialization failure. Verify service root and build output.
 - **Out of memory** — record the observed maximum and restart reason. Keep one worker. Test any thread, arena or optimization changes against the exact pinned file and verify parity before deploying. If measured changes still fail, obtain approval before evaluating EfficientNetB0 or an alternative free CPU inference host.
 - **Connection error** — check the database URL, TLS, free tier limits and service connectivity privately. Do not print the DSN.
@@ -172,9 +174,9 @@ Record timestamps, service/container metric and graph interval. If available on 
 
 ## 12. Local regression results
 
-- Backend `python -m pytest -q` returned 55 passed after the team recommendation regression tests, with two existing deprecation warnings. `pip check` found no broken requirements.
+- Backend `python -m pytest -q` returned 69 passed after the manual mission team validation regression tests, with two dependency deprecation warnings. The last recorded `pip check` found no broken requirements.
 - The binary-only resolver downloaded the CPython 3.13 x86-64 Linux runtime wheels, including ONNX Runtime CPU and psycopg binary. This checked dependency availability. It did not run a Render Linux container.
 - A production-settings run using an explicitly opted-in temporary SQLite database loaded the actual pinned ONNX artifact and returned HTTP 200 for evaluator login, prediction, filtered history, and PDF. The repeated seed left 11 reefs, one ordinary evaluator, one simulated observation and zero predictions before the test upload.
-- The frontend build and lint exited successfully. The simulated Vercel production build rejected an HTTP loopback API URL and rejected mock mode. It succeeded with the approved-format HTTPS URL and mock disabled.
+- The frontend build and lint exited successfully; the build reported a chunk-size advisory and lint reported two warnings. The simulated Vercel production build rejected an HTTP loopback API URL and rejected mock mode. It succeeded with the approved-format HTTPS URL and mock disabled.
 - Neon CLI initialization and Postgres-only deployment completed. A live psycopg/TLS connection, eight tables, 11 reefs, one simulated observation, password hashing, evaluator login, real ONNX prediction persistence, ownership restrictions, history and PDF were verified. Prediction ID 1 remained accessible after restarting an isolated backend. The user reported a passing manual browser scan, history with three saved predictions and an opened PDF. The original SQLite database and model artifact were unchanged.
-- Render memory, proxy trust, build-time cloud model retrieval and the deployed Render/Vercel workflow remain pending approval and verification.
+- Private Hugging Face download and CPU inference parity passed locally. Render build-time retrieval, service memory, proxy trust and the deployed Render/Vercel workflow remain pending approval and verification.

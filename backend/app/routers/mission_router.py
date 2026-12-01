@@ -26,7 +26,10 @@ def list_missions(db: DatabaseSession, _: AuthenticatedUser):
 
 @router.post('', response_model=MissionRead, status_code=status.HTTP_201_CREATED)
 def create_mission(payload: MissionCreate, db: DatabaseSession, current_user: AuthenticatedUser):
-    return mission_service.create_mission(db, payload, current_user.id)
+    try:
+        return mission_service.create_mission(db, payload, current_user.id)
+    except ValueError as error:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(error)) from error
 
 
 @router.get('/{mission_id}', response_model=MissionRead)
