@@ -1,25 +1,29 @@
+import oceanGuardian from '../../assets/ocean-guardian.png'
+
 export default function BrandLogo({ size = 'md', showText = true, className = '' }) {
   const sizes = {
-    sm: { img: 'size-9', title: 'text-sm', sub: 'text-[11px]' },
-    md: { img: 'size-11', title: 'text-base', sub: 'text-[11px]' },
-    lg: { img: 'size-14', title: 'text-lg', sub: 'text-[11px]' },
-    xl: { img: 'size-20', title: 'text-2xl', sub: 'text-xs' },
+    sm: { full: 'w-28', icon: 'size-9' },
+    md: { full: 'w-[200px]', icon: 'size-11' },
+    lg: { full: 'w-[250px]', icon: 'size-14' },
+    xl: { full: 'w-72', icon: 'size-20' },
   }
-  const s = sizes[size] ?? sizes.md
+  const selected = sizes[size] ?? sizes.md
+
+  if (showText) {
+    return (
+      <img
+        src={oceanGuardian}
+        alt="Ocean Sentinel OS"
+        className={`${selected.full} h-auto max-w-full object-contain ${className}`}
+      />
+    )
+  }
 
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
-      <img
-        src="/logo.jpeg"
-        alt="Ocean Sentinel OS"
-        className={`${s.img} rounded-2xl object-cover ring-1 ring-cyan-200/20`}
-      />
-      {showText && (
-        <div>
-          <p className={`font-bold tracking-tight text-white ${s.title}`}>Ocean Sentinel OS</p>
-          <p className={`font-bold uppercase tracking-[.18em] text-cyan-300 ${s.sub}`}>Marine Intelligence</p>
-        </div>
-      )}
-    </div>
+    <img
+      src="/favicon.png"
+      alt="Ocean Sentinel OS"
+      className={`${selected.icon} shrink-0 object-contain ${className}`}
+    />
   )
 }
