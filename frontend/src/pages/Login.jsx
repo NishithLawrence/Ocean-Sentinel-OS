@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, LockKeyhole, Mail } from 'lucide-react'
 import Button from '../components/common/Button.jsx'
 import BrandLogo from '../components/common/BrandLogo.jsx'
+import IntroTransition from '../components/common/IntroTransition.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { authService } from '../services/authService.js'
 
@@ -14,6 +15,14 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [introPhase, setIntroPhase] = useState('idle')
+  const submittingRef = useRef(false)
+  const suppressRedirectRef = useRef(false)
+  const navigationRef = useRef(false)
+  const targetRef = useRef('/dashboard')
+  const fadeTimerRef = useRef(null)
+  const exitTimerRef = useRef(null)
+  const hardTimerRef = useRef(null)
 
   const requested = location.state?.from?.pathname
   const target =
@@ -21,19 +30,58 @@ export default function Login() {
       ? requested
       : '/dashboard'
 
-  if (isAuthenticated) return <Navigate to={target} replace />
+  const finishNavigation = useCallback(() => {
+    if (navigationRef.current) return
+    navigationRef.current = true
+    clearTimeout(fadeTimerRef.current)
+    clearTimeout(exitTimerRef.current)
+    clearTimeout(hardTimerRef.current)
+    navigate(targetRef.current, { replace: true })
+  }, [navigate])
+
+  const finishIntro = useCallback(() => {
+    if (navigationRef.current || exitTimerRef.current) return
+    setIntroPhase('exiting')
+    exitTimerRef.current = setTimeout(finishNavigation, 450)
+  }, [finishNavigation])
+
+  useEffect(() => () => {
+    clearTimeout(fadeTimerRef.current)
+    clearTimeout(exitTimerRef.current)
+    clearTimeout(hardTimerRef.current)
+  }, [])
+
+  if (isAuthenticated && !suppressRedirectRef.current) return <Navigate to={target} replace />
   if (location.pathname === '/') return <Navigate to="/login" replace />
 
   const submit = async (event) => {
     event.preventDefault()
+    if (submittingRef.current || suppressRedirectRef.current) return
     if (!email.trim() || !password) return setError('Email and password are required.')
+    submittingRef.current = true
     setLoading(true)
     setError('')
     try {
       const { data } = await authService.login({ email: email.trim(), password })
+      targetRef.current = target
+      suppressRedirectRef.current = true
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!reducedMotion) {
+        hardTimerRef.current = setTimeout(finishNavigation, 8000)
+        setIntroPhase('fading')
+      }
       setSession({ accessToken: data.access_token, user: data.user ?? null })
-      navigate(target, { replace: true })
+      if (reducedMotion) {
+        finishNavigation()
+      } else {
+        fadeTimerRef.current = setTimeout(() => setIntroPhase('playing'), 400)
+      }
     } catch (requestError) {
+      clearTimeout(fadeTimerRef.current)
+      clearTimeout(hardTimerRef.current)
+      suppressRedirectRef.current = false
+      submittingRef.current = false
+      setIntroPhase('idle')
       const detail = requestError.response?.data?.detail
       const errorMessage = typeof detail === 'string'
         ? detail
@@ -47,7 +95,23 @@ export default function Login() {
   }
 
   return (
-    <main className="relative grid min-h-screen place-items-center overflow-hidden p-5">
+    <>
+    <main
+      className="relative grid min-h-screen place-items-center overflow-hidden p-5"
+      style={introPhase === 'idle'
+        ? undefined
+        : {
+            opacity: 0,
+            transition: 'opacity 400ms ease',
+            position: 'fixed',
+            inset: 0,
+            width: '100%',
+            height: '100dvh',
+            minHeight: 0,
+          }}
+      aria-hidden={introPhase !== 'idle'}
+      inert={introPhase !== 'idle'}
+    >
 
       <section
         className="surface relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] md:grid-cols-[1.1fr_.9fr]"
@@ -131,5 +195,13 @@ export default function Login() {
         </div>
       </section>
     </main>
+    {(introPhase === 'playing' || introPhase === 'exiting') && (
+      <IntroTransition
+        exiting={introPhase === 'exiting'}
+        onComplete={finishIntro}
+        onExited={finishNavigation}
+      />
+    )}
+    </>
   )
 }
