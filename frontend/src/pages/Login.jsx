@@ -6,6 +6,7 @@ import BrandLogo from '../components/common/BrandLogo.jsx'
 import IntroTransition from '../components/common/IntroTransition.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { authService } from '../services/authService.js'
+import { wakeBackend } from '../services/backendWake.js'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -15,6 +16,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [loadingMessage, setLoadingMessage] = useState('Signing in...')
   const [introPhase, setIntroPhase] = useState('idle')
   const submittingRef = useRef(false)
   const suppressRedirectRef = useRef(false)
@@ -23,6 +25,22 @@ export default function Login() {
   const fadeTimerRef = useRef(null)
   const exitTimerRef = useRef(null)
   const hardTimerRef = useRef(null)
+  const wakeRequestedRef = useRef(false)
+  const loadingTimerRef = useRef(null)
+  const slowTimerRef = useRef(null)
+
+  useEffect(() => {
+    if (isAuthenticated || wakeRequestedRef.current) return
+    wakeRequestedRef.current = true
+    void wakeBackend()
+  }, [isAuthenticated])
+
+  const clearLoadingTimers = useCallback(() => {
+    clearTimeout(loadingTimerRef.current)
+    clearTimeout(slowTimerRef.current)
+    loadingTimerRef.current = null
+    slowTimerRef.current = null
+  }, [])
 
   const requested = location.state?.from?.pathname
   const target =
@@ -36,8 +54,9 @@ export default function Login() {
     clearTimeout(fadeTimerRef.current)
     clearTimeout(exitTimerRef.current)
     clearTimeout(hardTimerRef.current)
+    clearLoadingTimers()
     navigate(targetRef.current, { replace: true })
-  }, [navigate])
+  }, [navigate, clearLoadingTimers])
 
   const finishIntro = useCallback(() => {
     if (navigationRef.current || exitTimerRef.current) return
@@ -49,7 +68,8 @@ export default function Login() {
     clearTimeout(fadeTimerRef.current)
     clearTimeout(exitTimerRef.current)
     clearTimeout(hardTimerRef.current)
-  }, [])
+    clearLoadingTimers()
+  }, [clearLoadingTimers])
 
   if (isAuthenticated && !suppressRedirectRef.current) return <Navigate to={target} replace />
   if (location.pathname === '/') return <Navigate to="/login" replace />
@@ -60,6 +80,10 @@ export default function Login() {
     if (!email.trim() || !password) return setError('Email and password are required.')
     submittingRef.current = true
     setLoading(true)
+    setLoadingMessage('Signing in...')
+    clearLoadingTimers()
+    loadingTimerRef.current = setTimeout(() => setLoadingMessage('Connecting to the server...'), 5000)
+    slowTimerRef.current = setTimeout(() => setLoadingMessage('The server may be waking up. Please wait.'), 15000)
     setError('')
     try {
       const { data } = await authService.login({ email: email.trim(), password })
@@ -90,6 +114,7 @@ export default function Login() {
           : requestError.message || 'Secure sign-in could not be completed.'
       setError(errorMessage)
     } finally {
+      clearLoadingTimers()
       setLoading(false)
     }
   }
@@ -183,8 +208,10 @@ export default function Login() {
                 </p>
               )}
 
+              {loading && <p role="status" aria-live="polite" className="text-sm text-muted">{loadingMessage}</p>}
+
               <Button type="submit" disabled={loading} className="w-full">
-                {loading ? 'Authenticating…' : (
+                {loading ? 'Signing in...' : (
                   <>
                     Enter command center <ArrowRight size={16} />
                   </>
