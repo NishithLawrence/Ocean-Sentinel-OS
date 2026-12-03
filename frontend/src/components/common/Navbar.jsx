@@ -142,7 +142,7 @@ export default function Navbar() {
             >
               <Bell size={18} />
               {alerts?.length > 0 && (
-                <span className="absolute right-2 top-2 grid min-w-4 place-items-center rounded-full bg-ocean-900 px-1 text-[11px] font-bold text-ink border border-border">
+                <span className="pointer-events-none absolute -right-1.5 -top-1.5 z-10 grid h-4 min-w-4 place-items-center rounded-full border border-ocean-950 bg-brand px-0.5 text-[10px] font-extrabold leading-none text-ocean-950">
                   {alerts.length > 9 ? '9+' : alerts.length}
                 </span>
               )}
