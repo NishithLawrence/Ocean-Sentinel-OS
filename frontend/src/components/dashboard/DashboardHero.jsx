@@ -21,21 +21,21 @@ function RadarSweep() {
       aria-hidden="true"
       className="pointer-events-none absolute right-0 top-1/2 -z-0 size-[420px] -translate-y-1/2 translate-x-1/4 opacity-20 sm:opacity-25"
     >
-      <div className="absolute inset-0 rounded-full border border-cyan-400/30" />
-      <div className="absolute inset-8 rounded-full border border-cyan-400/20" />
-      <div className="absolute inset-20 rounded-full border border-cyan-400/20" />
-      <div className="absolute inset-32 rounded-full border border-cyan-400/15" />
-      <div className="absolute inset-[45%] rounded-full border border-cyan-300/40 bg-cyan-400/10" />
+      <div className="absolute inset-0 rounded-full border border-brand/30" />
+      <div className="absolute inset-8 rounded-full border border-brand/20" />
+      <div className="absolute inset-20 rounded-full border border-brand/20" />
+      <div className="absolute inset-32 rounded-full border border-brand/15" />
+      <div className="absolute inset-[45%] rounded-full border border-brand/40 bg-brand/10" />
 
-      <div className="absolute inset-y-0 left-1/2 w-px bg-cyan-400/20" />
-      <div className="absolute inset-x-0 top-1/2 h-px bg-cyan-400/20" />
+      <div className="absolute inset-y-0 left-1/2 w-px bg-brand/20" />
+      <div className="absolute inset-x-0 top-1/2 h-px bg-brand/20" />
 
       <div className="absolute inset-0 rounded-full">
         <div
           className="h-1/2 w-1/2 origin-bottom-right rounded-tl-full"
           style={{
             background:
-              'conic-gradient(from 270deg at 100% 100%, rgba(34, 211, 238, 0.45) 0deg, transparent 60deg)',
+              'conic-gradient(from 270deg at 100% 100%, rgba(0, 207, 255, 0.25) 0deg, transparent 60deg)',
           }}
         />
       </div>
@@ -45,14 +45,14 @@ function RadarSweep() {
 
 function InfoTile({
   icon: Icon,
-  iconClass = 'text-cyan-400',
+  iconClass = 'text-brand',
   label,
   children,
   className = '',
 }) {
   return (
-    <div className={`rounded-xl border border-cyan-100/10 bg-ocean-900 p-3 ${className}`}>
-      <div className="mb-1 flex items-center gap-1.5 text-slate-300">
+    <div className={`rounded-xl border border-border bg-ocean-900 p-3 ${className}`}>
+      <div className="mb-1 flex items-center gap-1.5 text-muted">
         <Icon size={13} className={iconClass} />
         <span className="font-mono text-[11px] uppercase tracking-wider">
           {label}
@@ -107,14 +107,14 @@ export default function DashboardHero({
 
   return (
     <section
-      className="surface relative overflow-hidden rounded-[2rem] border border-cyan-400/20 p-5 shadow-[0_25px_60px_rgba(0,0,0,0.45)] sm:p-7"
+      className="surface relative overflow-hidden rounded-[2rem] border border-brand/20 p-5 shadow-lg sm:p-7"
     >
       <RadarSweep />
 
       {/* Status bar */}
-      <div className="relative z-10 mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-cyan-300/15 pb-4">
+      <div className="relative z-10 mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-400/10 px-3 py-1 text-[11px] text-cyan-100">
+          <div className="flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-[11px] text-ink">
             <span className="relative flex size-2">
               <span className={`relative inline-flex size-2 rounded-full ${systemOnline ? 'bg-risk-low' : 'bg-slate-400'}`} />
             </span>
@@ -135,8 +135,8 @@ export default function DashboardHero({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-xs text-slate-200">
-          <Sparkles size={13} className="text-cyan-300" />
+        <div className="flex items-center gap-2 font-mono text-xs text-ink">
+          <Sparkles size={13} className="text-brand" />
           <span>{dateLabel}</span>
         </div>
       </div>
@@ -146,10 +146,10 @@ export default function DashboardHero({
         <div className="space-y-4 lg:col-span-6 xl:col-span-7">
           <div>
             <span className="eyebrow">Ocean Sentinel OS</span>
-            <h1 className="page-title mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
+            <h1 className="page-title mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl lg:text-4xl">
               Reef Command Center
             </h1>
-            <p className="page-subtitle mt-2 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+            <p className="page-subtitle mt-2 max-w-xl text-sm leading-relaxed text-ink sm:text-base">
               {userName ? `Welcome back, ${userName}. ` : ''}
               Reef health, risk alerts and field missions in one operations console.
             </p>
@@ -175,7 +175,7 @@ export default function DashboardHero({
             onClick={() => setPanelOpen((open) => !open)}
             aria-expanded={panelOpen}
             aria-controls="system-summary"
-            className="flex w-full items-center justify-between rounded-xl border border-cyan-400/25 bg-ocean-900 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-cyan-100 lg:hidden"
+            className="flex w-full items-center justify-between rounded-xl border border-border bg-ocean-900 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-ink lg:hidden"
           >
             System summary
             <ChevronDown
@@ -186,11 +186,11 @@ export default function DashboardHero({
 
           <div
             id="system-summary"
-            className={`${panelOpen ? 'mt-3 block' : 'hidden'} rounded-2xl border border-cyan-400/25 bg-ocean-900 p-4 shadow-[0_10px_35px_rgba(0,0,0,0.5)] backdrop-blur-md lg:mt-0 lg:block`}
+            className={`${panelOpen ? 'mt-3 block' : 'hidden'} rounded-2xl border border-border bg-ocean-900 p-4 shadow-lg backdrop-blur-md lg:mt-0 lg:block`}
           >
             <div className="grid grid-cols-2 gap-2.5">
               <InfoTile icon={Clock} label="UTC clock">
-                <p className="font-mono text-sm font-bold tracking-tight text-cyan-100">
+                <p className="font-mono text-sm font-bold tracking-tight text-ink">
                   {utcClock || '--:--:-- UTC'}
                 </p>
               </InfoTile>
@@ -202,23 +202,23 @@ export default function DashboardHero({
               </InfoTile>
 
               <InfoTile icon={Compass} label="Monitored reefs">
-                <p className="font-mono text-xs font-semibold text-cyan-100">
+                <p className="font-mono text-xs font-semibold text-ink">
                   {show(reefCount)} reefs · {show(regionCount)} regions
                 </p>
               </InfoTile>
 
               <InfoTile
                 icon={Thermometer}
-                iconClass="text-sky-300"
+                iconClass="text-brand"
                 label="Avg sea temp"
               >
-                <p className="font-mono text-xs font-semibold text-slate-100">
+                <p className="font-mono text-xs font-semibold text-ink">
                   {show(avgSeaTempC, ' °C')}
                 </p>
               </InfoTile>
 
               <InfoTile icon={Cpu} label="Coral model">
-                <p className="text-xs font-semibold text-slate-100">
+                <p className="text-xs font-semibold text-ink">
                   {modelStatus}
                 </p>
               </InfoTile>

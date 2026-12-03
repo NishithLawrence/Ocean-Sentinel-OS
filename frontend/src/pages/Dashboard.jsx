@@ -201,7 +201,7 @@ export default function Dashboard() {
         title="Interactive world map"
         eyebrow="Spatial reef intelligence"
         action={
-          <Link to="/reefs" className="flex items-center gap-1 text-xs text-cyan-200 hover:text-white">
+          <Link to="/reefs" className="flex items-center gap-1 text-xs text-brand hover:text-ink">
             Open reef intelligence <ArrowUpRight size={13} />
           </Link>
         }
@@ -231,7 +231,7 @@ export default function Dashboard() {
       {(dashboard?.total_teams ?? 0) > 0 && (
         <div className="surface flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-cyan-300/10 text-cyan-200">
+            <span className="grid size-10 place-items-center rounded-xl bg-brand/10 text-brand">
               <Users size={18} />
             </span>
             <div>
@@ -241,7 +241,7 @@ export default function Dashboard() {
               </p>
             </div>
           </div>
-          <Link to="/teams" className="text-sm text-cyan-200 hover:text-white">
+          <Link to="/teams" className="text-sm text-brand hover:text-ink">
             Manage teams →
           </Link>
         </div>

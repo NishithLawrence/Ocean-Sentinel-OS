@@ -116,13 +116,13 @@ export default function Login() {
       <section
         className="surface relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] md:grid-cols-[1.1fr_.9fr]"
       >
-        <div className="relative hidden min-h-150 flex-col justify-between border-r border-cyan-100/10 p-10 md:flex">
+        <div className="relative hidden min-h-150 flex-col justify-between border-r border-border p-10 md:flex">
           <div className="relative">
             <div className="mb-12">
               <BrandLogo size="lg" />
             </div>
             <p className="eyebrow">Marine intelligence platform</p>
-            <h1 className="mt-4 max-w-md text-5xl font-semibold tracking-[-.06em] text-white">
+            <h1 className="mt-4 max-w-md text-5xl font-semibold tracking-[-.06em] text-ink">
               Protecting the world&apos;s{' '}
               <span className="text-brand-2">
                 living ocean.
@@ -133,7 +133,7 @@ export default function Login() {
               intelligence operations.
             </p>
           </div>
-          <div className="relative rounded-2xl border border-cyan-100/10 bg-cyan-300/5 p-5 text-sm text-ink">
+          <div className="relative rounded-2xl border border-border bg-ocean-800 p-5 text-sm text-ink">
             Academic demonstration · Sign in with an authorized account
           </div>
         </div>
@@ -144,14 +144,14 @@ export default function Login() {
               <BrandLogo size="md" />
             </div>
             <p className="eyebrow">Secure access</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">Welcome back</h2>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink">Welcome back</h2>
             <p className="mt-2 text-sm text-muted">Sign in to access the Ocean Sentinel OS command center.</p>
 
             <form className="mt-8 space-y-5" onSubmit={submit} noValidate>
-              <label className="block text-sm font-medium text-slate-200">
+              <label className="block text-sm font-medium text-ink">
                 Work email
-                <div className="mt-2 flex items-center gap-2 rounded-xl border border-cyan-100/15 bg-ocean-900 px-3 focus-within:border-brand-2">
-                  <Mail size={17} className="text-cyan-300" />
+                <div className="mt-2 flex items-center gap-2 rounded-xl border border-control-border bg-ocean-850 px-3 focus-within:border-focus">
+                  <Mail size={17} className="text-brand" />
                   <input
                     type="email"
                     value={email}
@@ -163,10 +163,10 @@ export default function Login() {
                 </div>
               </label>
 
-              <label className="block text-sm font-medium text-slate-200">
+              <label className="block text-sm font-medium text-ink">
                 Password
-                <div className="mt-2 flex items-center gap-2 rounded-xl border border-cyan-100/15 bg-ocean-900 px-3 focus-within:border-brand-2">
-                  <LockKeyhole size={17} className="text-cyan-300" />
+                <div className="mt-2 flex items-center gap-2 rounded-xl border border-control-border bg-ocean-850 px-3 focus-within:border-focus">
+                  <LockKeyhole size={17} className="text-brand" />
                   <input
                     type="password"
                     value={password}

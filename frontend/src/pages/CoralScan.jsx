@@ -116,7 +116,7 @@ export default function CoralScan() {
         <Card title="Coral photograph">
           <form className="space-y-4" onSubmit={submit} aria-busy={uploading}>
             <div
-              className={`rounded-xl border border-dashed p-4 ${dragging ? 'border-brand bg-ocean-900' : 'border-border'}`}
+              className={`rounded-xl border border-dashed p-4 ${dragging ? 'border-focus bg-ocean-800' : 'border-control-border'}`}
               onDragOver={(event) => { event.preventDefault(); if (!uploading) setDragging(true) }}
               onDragLeave={() => setDragging(false)}
               onDrop={(event) => {
@@ -132,7 +132,7 @@ export default function CoralScan() {
                 aria-describedby="scan-file-help" disabled={uploading}
                 className="peer sr-only"
                 onChange={(event) => selectFile(event.target.files)} />
-              <label htmlFor="scan-file" className="inline-flex cursor-pointer rounded-lg border border-border bg-ocean-900 px-3 py-2 text-sm font-semibold text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-2">
+              <label htmlFor="scan-file" className="inline-flex cursor-pointer rounded-lg border border-control-border bg-ocean-800 px-3 py-2 text-sm font-semibold text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
                 {file ? 'Replace image' : 'Choose image'}
               </label>
             </div>

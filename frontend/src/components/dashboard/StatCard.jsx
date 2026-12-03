@@ -1,6 +1,6 @@
 import RiskBadge from '../common/RiskBadge.jsx'
 const accents = {
-  cyan: { bg: 'bg-cyan-400/10', border: 'border-cyan-400/25', text: 'text-cyan-200' },
+  cyan: { bg: 'bg-brand/10', border: 'border-brand/30', text: 'text-brand' },
   emerald: { bg: 'bg-risk-low/10', border: 'border-risk-low', text: 'text-ink' },
   amber: { bg: 'bg-risk-moderate/10', border: 'border-risk-moderate', text: 'text-ink' },
   rose: { bg: 'bg-risk-critical/10', border: 'border-risk-critical', text: 'text-ink' },
@@ -23,7 +23,7 @@ export default function StatCard({
 
   return (
     <div
-      className="surface min-w-0 rounded-3xl border border-cyan-400/15 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
+      className="surface min-w-0 rounded-3xl border border-border p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -40,12 +40,12 @@ export default function StatCard({
           </span>
         )}
       </div>
-      <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">{label}</p>
-      <p className="mt-1 font-mono text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+      <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted">{label}</p>
+      <p className="mt-1 font-mono text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
         {hasValue ? Math.round(value) : '--'}
-        {hasValue && suffix && <span className="ml-1 text-xs font-semibold text-slate-400">{suffix}</span>}
+        {hasValue && suffix && <span className="ml-1 text-xs font-semibold text-muted">{suffix}</span>}
       </p>
-      {note && <p className="mt-1 text-xs text-slate-400">{note}</p>}
+      {note && <p className="mt-1 text-xs text-muted">{note}</p>}
     </div>
   )
 }

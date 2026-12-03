@@ -2,33 +2,41 @@
 @import 'tailwindcss';
 
 :root {
-  --ocean-950: #020813;
-  --ocean-900: #061325;
-  --ocean-850: #0a1b33;
-  --ocean-800: #0f2545;
-  --cyan: #38bdf8;
+  --ocean-950: #030914;
+  --ocean-900: #0A192E;
+  --ocean-850: #061221;
+  --ocean-800: #102B49;
+  --cyan: #00CFFF;
   --emerald: #34d399;
-  --brand: #1FB6B0;
-  --brand-2: #4CC9F0;
-  --cta: #3DD6E8;
-  --surface-2: #102A3D;
-  --border: #1B3A50;
-  --ink: #E8F5F2;
-  --muted: #9DBBC7;
+  --brand: #00CFFF;
+  --brand-2: #0084FF;
+  --cta: #00CFFF;
+  --cta-hover: #3BC3ED;
+  --cta-pressed: #00A7D1;
+  --surface-2: #0A192E;
+  --border: #1B3653;
+  --control-border: #557B9E;
+  --focus: #5BDBFF;
+  --ink: #DCE6F2;
+  --muted: #A4B9D0;
   --risk-low: #34D17A;
   --risk-moderate: #F4B942;
   --risk-high: #F07B3F;
   --risk-critical: #E5484D;
-  --line: rgba(148, 210, 255, 0.12);
-  --glass: rgba(6, 19, 37, 0.75);
+  --line: rgba(164, 185, 208, 0.18);
+  --glass: rgba(10, 25, 46, 0.82);
 }
 
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-2: var(--brand-2);
   --color-cta: var(--cta);
+  --color-cta-hover: var(--cta-hover);
+  --color-cta-pressed: var(--cta-pressed);
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
+  --color-control-border: var(--control-border);
+  --color-focus: var(--focus);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-risk-low: var(--risk-low);
@@ -51,14 +59,14 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #020813;
+    background: var(--ocean-950);
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(56, 189, 248, 0.2);
+    background: rgba(0, 207, 255, 0.25);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(56, 189, 248, 0.4);
+    background: rgba(0, 207, 255, 0.45);
   }
 
   body {
@@ -75,8 +83,15 @@
   button, input, select, textarea { font: inherit; }
   input, select, textarea { color-scheme: dark; }
   input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--ink);
+    box-shadow: 0 0 0 1000px var(--ocean-850) inset;
+    caret-color: var(--ink);
+  }
   :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--brand-2);
+    outline: 2px solid var(--focus);
     outline-offset: 3px;
   }
 }
@@ -89,10 +104,10 @@
     border-radius: 1rem;
   }
 
-.interactive-card:hover { border-color: var(--brand); }
+  .interactive-card:hover { border-color: var(--brand); }
 
   .eyebrow {
-    color: var(--brand-2);
+    color: var(--brand);
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.7rem;
     font-weight: 600;
@@ -115,13 +130,13 @@
 
   .field {
     width: 100%;
-    border: 1px solid var(--border);
+    border: 1px solid var(--control-border);
     border-radius: 0.75rem;
-    background: var(--surface-2);
+    background: var(--ocean-850);
     padding: 0.75rem 1rem;
     color: var(--ink);
   }
-  .field:focus { border-color: var(--brand-2); }
+  .field:focus { border-color: var(--focus); }
   .field::placeholder { color: var(--muted); }
 
   .font-mono-code {
@@ -146,6 +161,20 @@
 }
 .reef-map .leaflet-control-attribution,
 .reef-map .leaflet-tooltip { font-size: 12px; }
+.reef-map .leaflet-control-zoom a {
+  background: var(--ocean-800);
+  border-color: var(--control-border);
+  color: var(--ink);
+}
+.reef-map .leaflet-control-zoom a:hover,
+.reef-map .leaflet-control-zoom a:focus-visible {
+  background: var(--ocean-900);
+  color: var(--brand);
+}
+.reef-map .leaflet-control-zoom a.leaflet-disabled {
+  background: var(--ocean-900);
+  color: var(--muted);
+}
 .reef-map .leaflet-container .leaflet-control-attribution a,
 .reef-map .leaflet-container .leaflet-popup-content a,
 .reef-map .leaflet-container a.leaflet-popup-close-button { color: var(--brand-2); }
@@ -161,7 +190,7 @@
   font: 700 12px 'Plus Jakarta Sans', sans-serif;
 }
 
-body .text-slate-900 { color: #f8fafc !important; }
-body .text-slate-800, body .text-slate-700 { color: #cbd5e1 !important; }
+body .text-slate-900 { color: var(--ink) !important; }
+body .text-slate-800, body .text-slate-700 { color: var(--ink) !important; }
 body .text-slate-600, body .text-slate-500 { color: var(--muted) !important; }
 

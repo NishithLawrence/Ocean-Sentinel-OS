@@ -24,19 +24,19 @@ export default function QuickActions() {
             <div
               className={`flex w-full items-center justify-between gap-3 rounded-[15px] p-3.5 backdrop-blur-md transition-colors ${
                 variant === 'primary'
-                  ? 'bg-slate-900/90 group-hover:bg-slate-900/70'
-                  : 'bg-slate-950/80 group-hover:bg-slate-900/80 border border-cyan-100/10'
+                  ? 'bg-ocean-800 group-hover:bg-ocean-800/80'
+                  : 'bg-ocean-850 group-hover:bg-ocean-800 border border-border'
               }`}
             >
               <div className="flex items-center gap-3">
-                <span className="grid size-9 place-items-center rounded-xl bg-cyan-400/10 text-cyan-300 border border-cyan-400/20 group-hover:bg-cyan-400/20 transition-all">
+                <span className="grid size-9 place-items-center rounded-xl border border-brand/30 bg-brand/10 text-brand transition-colors group-hover:bg-brand/20">
                   <Icon size={17} />
                 </span>
                 <div>
-                  <p className="text-xs font-bold text-white group-hover:text-cyan-200 transition-colors">
+                  <p className="text-xs font-bold text-ink group-hover:text-brand transition-colors">
                     {label}
                   </p>
-                  <p className="font-mono text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                  <p className="font-mono text-[11px] font-semibold tracking-wider text-muted uppercase">
                     {category}
                   </p>
                 </div>
@@ -45,7 +45,7 @@ export default function QuickActions() {
 
               <ArrowUpRight
                 size={16}
-                className="text-cyan-400 "
+                className="text-brand"
               />
             </div>
           </Link>

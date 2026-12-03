@@ -6,14 +6,14 @@ export default function EmptyState({
   action,
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-dashed border-cyan-300/20 bg-ocean-900 p-8 text-center backdrop-blur-sm">
+    <div className="relative overflow-hidden rounded-2xl border border-dashed border-border bg-ocean-900 p-8 text-center backdrop-blur-sm">
       <div className="relative mx-auto mb-3 flex size-12 items-center justify-center">
-        <span className="grid size-11 place-items-center rounded-2xl border border-cyan-300/30 bg-cyan-400/10 text-cyan-300">
+        <span className="grid size-11 place-items-center rounded-2xl border border-brand/30 bg-brand/10 text-brand">
           <Waves size={20} />
         </span>
       </div>
-      <h3 className="text-sm font-semibold tracking-tight text-white">{title}</h3>
-      <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-400">{description}</p>
+      <h3 className="text-sm font-semibold tracking-tight text-ink">{title}</h3>
+      <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted">{description}</p>
       {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>
   )

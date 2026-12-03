@@ -44,7 +44,7 @@ export default function AiConservationRecommendation({ reef, onMissionDeployed }
   if (!reef) {
     return (
       <Card title="AI Conservation Recommendation" eyebrow="Reef Decision Support">
-        <p className="text-sm text-slate-400 py-6 text-center">
+        <p className="text-sm text-muted py-6 text-center">
           Select a reef from the map or list to view AI risk explainability and operational recommendations.
         </p>
       </Card>
@@ -132,74 +132,74 @@ export default function AiConservationRecommendation({ reef, onMissionDeployed }
         {!assessment && <p className="text-sm text-muted">Assessment service unavailable. Showing local rule estimates from this reef record.</p>}
         {/* Section 1: Telemetry Overview Grid */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-slate-700/60 bg-slate-900/60 p-3">
-            <span className="text-xs font-semibold text-slate-400">Risk score</span>
+          <div className="rounded-xl border border-border bg-ocean-800/60 p-3">
+            <span className="text-xs font-semibold text-muted">Risk score</span>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="font-mono text-2xl font-bold text-ink">{contributors.final_score} / 100</span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-700/60 bg-slate-900/60 p-3">
-            <span className="text-xs font-semibold text-slate-400">Coral Health</span>
+          <div className="rounded-xl border border-border bg-ocean-800/60 p-3">
+            <span className="text-xs font-semibold text-muted">Coral Health</span>
             <div className="mt-1 flex items-center gap-2">
-              <Waves className="size-4 text-cyan-400" />
-              <span className="text-lg font-semibold text-white">{reef.coral_health}%</span>
+              <Waves className="size-4 text-brand" />
+              <span className="text-lg font-semibold text-ink">{reef.coral_health}%</span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-700/60 bg-slate-900/60 p-3">
-            <span className="text-xs font-semibold text-slate-400">Sea Temp / Bleaching</span>
+          <div className="rounded-xl border border-border bg-ocean-800/60 p-3">
+            <span className="text-xs font-semibold text-muted">Sea Temp / Bleaching</span>
             <div className="mt-1 flex items-center gap-2">
               <Flame className="size-4 text-amber-400" />
-              <span className="text-lg font-semibold text-white">{reef.sea_temperature}°C</span>
+              <span className="text-lg font-semibold text-ink">{reef.sea_temperature}°C</span>
               {reef.bleaching_alert && <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[11px] font-bold text-rose-300">Bleaching</span>}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-700/60 bg-slate-900/60 p-3">
-            <span className="text-xs font-semibold text-slate-400">Ghost Net / Protected</span>
-            <div className="mt-1 text-sm font-medium text-slate-200">
+          <div className="rounded-xl border border-border bg-ocean-800/60 p-3">
+            <span className="text-xs font-semibold text-muted">Ghost Net / Protected</span>
+            <div className="mt-1 text-sm font-medium text-ink">
               {reef.ghost_net_distance != null ? `${reef.ghost_net_distance} km` : 'N/A'} • {reef.protected_area ? 'MPA Protected' : 'Unprotected'}
             </div>
           </div>
         </div>
 
         {/* Section 2: AI Explainability (Risk Contributors & Explanations) */}
-        <div className="rounded-2xl border border-cyan-500/20 bg-slate-900/70 p-4 space-y-4">
-          <div className="flex items-center gap-2 text-cyan-300 font-semibold text-sm">
-            <Sparkles className="size-4 text-cyan-400" />
+        <div className="rounded-2xl border border-border bg-ocean-800/60 p-4 space-y-4">
+          <div className="flex items-center gap-2 text-brand font-semibold text-sm">
+            <Sparkles className="size-4 text-brand" />
             <span>AI Explainability — Risk Contributors</span>
           </div>
 
           <div className="grid gap-2 sm:grid-cols-5 text-center text-xs">
-            <div className="rounded-lg bg-slate-800/80 p-2.5">
-              <p className="text-slate-400">Coral Health</p>
+            <div className="rounded-lg bg-ocean-900 p-2.5">
+              <p className="text-muted">Coral Health</p>
               <p className="mt-1 text-base font-bold text-amber-300">+{contributors.coral_health}</p>
             </div>
-            <div className="rounded-lg bg-slate-800/80 p-2.5">
-              <p className="text-slate-400">Sea Temperature</p>
+            <div className="rounded-lg bg-ocean-900 p-2.5">
+              <p className="text-muted">Sea Temperature</p>
               <p className="mt-1 text-base font-bold text-amber-300">+{contributors.sea_temperature}</p>
             </div>
-            <div className="rounded-lg bg-slate-800/80 p-2.5">
-              <p className="text-slate-400">Bleaching</p>
+            <div className="rounded-lg bg-ocean-900 p-2.5">
+              <p className="text-muted">Bleaching</p>
               <p className="mt-1 text-base font-bold text-ink">+{contributors.bleaching}</p>
             </div>
-            <div className="rounded-lg bg-slate-800/80 p-2.5">
-              <p className="text-slate-400">Ghost Nets</p>
+            <div className="rounded-lg bg-ocean-900 p-2.5">
+              <p className="text-muted">Ghost Nets</p>
               <p className="mt-1 text-base font-bold text-amber-300">+{contributors.ghost_nets}</p>
             </div>
-            <div className="rounded-lg bg-slate-800/80 p-2.5">
-              <p className="text-slate-400">Protected Area</p>
+            <div className="rounded-lg bg-ocean-900 p-2.5">
+              <p className="text-muted">Protected Area</p>
               <p className="mt-1 text-base font-bold text-emerald-400">{contributors.protected_area}</p>
             </div>
           </div>
 
           <div className="space-y-1.5 pt-1">
-            <p className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Reasoning Summary</p>
-            <ul className="space-y-1 text-xs text-slate-300">
+            <p className="text-xs font-semibold text-muted uppercase tracking-wider">Reasoning Summary</p>
+            <ul className="space-y-1 text-xs text-muted">
               {explanations.map((exp, idx) => (
                 <li key={idx} className="flex items-start gap-2">
-                  <span className="text-cyan-400 font-bold">•</span>
+                  <span className="text-brand font-bold">•</span>
                   <span>{exp}</span>
                 </li>
               ))}
@@ -208,9 +208,9 @@ export default function AiConservationRecommendation({ reef, onMissionDeployed }
         </div>
 
         {/* Section 3: AI Operational Recommendation & Objectives */}
-        <div className="rounded-2xl border border-emerald-500/20 bg-slate-900/70 p-4 space-y-4">
+        <div className="rounded-2xl border border-border bg-ocean-800/60 p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-emerald-300 font-semibold text-sm">
+            <div className="flex items-center gap-2 text-brand font-semibold text-sm">
               <Bot className="size-4 text-emerald-400" />
               <span>Recommended Operational Response</span>
             </div>
@@ -218,28 +218,28 @@ export default function AiConservationRecommendation({ reef, onMissionDeployed }
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3 text-xs">
-            <div className="rounded-xl bg-slate-800/60 p-3">
-              <p className="text-slate-400 font-medium">Mission Type</p>
-              <p className="mt-1 font-semibold text-white text-sm">{missionType}</p>
+            <div className="rounded-xl bg-ocean-900 p-3">
+              <p className="text-muted font-medium">Mission Type</p>
+              <p className="mt-1 font-semibold text-ink text-sm">{missionType}</p>
             </div>
 
-            <div className="rounded-xl bg-slate-800/60 p-3">
-              <p className="text-slate-400 font-medium">Suggested Team</p>
+            <div className="rounded-xl bg-ocean-900 p-3">
+              <p className="text-muted font-medium">Suggested Team</p>
               <p className="mt-1 font-semibold text-ink text-sm">{matchedTeam?.team_name ?? NO_SUITABLE_TEAM}</p>
               {matchedTeam?.specialization && <p className="text-xs text-muted">{matchedTeam.specialization}</p>}
             </div>
 
-            <div className="rounded-xl bg-slate-800/60 p-3">
-              <p className="text-slate-400 font-medium">Estimated Duration</p>
-              <p className="mt-1 font-semibold text-white text-sm">{duration}</p>
+            <div className="rounded-xl bg-ocean-900 p-3">
+              <p className="text-muted font-medium">Estimated Duration</p>
+              <p className="mt-1 font-semibold text-ink text-sm">{duration}</p>
             </div>
           </div>
 
           <div>
-            <p className="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Expected Outcome (Operational Objectives)</p>
+            <p className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Expected Outcome (Operational Objectives)</p>
             <div className="grid gap-2 sm:grid-cols-2 text-xs">
               {outcomes.map((obj, i) => (
-                <div key={i} className="flex items-center gap-2 rounded-lg bg-slate-800/40 px-3 py-1.5 text-slate-200">
+                <div key={i} className="flex items-center gap-2 rounded-lg bg-ocean-900 px-3 py-1.5 text-ink">
                   <CheckCircle className="size-3.5 text-emerald-400 shrink-0" />
                   <span>{obj}</span>
                 </div>

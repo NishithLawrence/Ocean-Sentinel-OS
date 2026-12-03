@@ -88,19 +88,19 @@ export default function DeployMissionModal({
     <Modal title="Deploy Conservation Mission" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
+          <label className="block text-xs font-semibold text-muted uppercase tracking-wider">
             Target Reef
           </label>
           <input
             type="text"
             disabled
             value={`${reef.reef_name} (${reef.country})`}
-            className="mt-1 block w-full rounded-xl border border-slate-700 bg-slate-800/60 px-3 py-2 text-sm text-slate-300 shadow-inner"
+            className="mt-1 block w-full rounded-xl border border-control-border bg-ocean-850 px-3 py-2 text-sm text-ink shadow-inner"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
+          <label className="block text-xs font-semibold text-muted uppercase tracking-wider">
             Mission Title (Prefilled)
           </label>
           <input
@@ -109,12 +109,12 @@ export default function DeployMissionModal({
             name="title"
             value={formData.title}
             onChange={handleChange}
-            className="mt-1 block w-full rounded-xl border border-cyan-500/30 bg-slate-900/80 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400"
+            className="mt-1 block w-full rounded-xl border border-control-border bg-ocean-850 px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
+          <label className="block text-xs font-semibold text-muted uppercase tracking-wider">
             Mission Description (Prefilled)
           </label>
           <textarea
@@ -123,20 +123,20 @@ export default function DeployMissionModal({
             name="description"
             value={formData.description}
             onChange={handleChange}
-            className="mt-1 block w-full rounded-xl border border-cyan-500/30 bg-slate-900/80 px-3 py-2 text-sm text-slate-200 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400"
+            className="mt-1 block w-full rounded-xl border border-control-border bg-ocean-850 px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            <label className="block text-xs font-semibold text-muted uppercase tracking-wider">
               Priority (Prefilled)
             </label>
             <select
               name="priority"
               value={formData.priority}
               onChange={handleChange}
-              className="mt-1 block w-full rounded-xl border border-cyan-500/30 bg-slate-900/80 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
+              className="mt-1 block w-full rounded-xl border border-control-border bg-ocean-850 px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none"
             >
               <option value="CRITICAL">CRITICAL</option>
               <option value="HIGH">HIGH</option>
@@ -146,7 +146,7 @@ export default function DeployMissionModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            <label className="block text-xs font-semibold text-muted uppercase tracking-wider">
               Suggested Team (Prefilled)
             </label>
             <select
@@ -155,7 +155,7 @@ export default function DeployMissionModal({
               onChange={handleChange}
               required
               disabled={availableTeams.length === 0}
-              className="mt-1 block w-full rounded-xl border border-cyan-500/30 bg-slate-900/80 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
+              className="mt-1 block w-full rounded-xl border border-control-border bg-ocean-850 px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none"
             >
               <option value="">{availableTeams.length === 0 ? NO_SUITABLE_TEAM : 'Select an available team'}</option>
               {availableTeams.map((t) => (
@@ -168,7 +168,7 @@ export default function DeployMissionModal({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-cyan-300 uppercase tracking-wider">
+          <label className="block text-xs font-semibold text-brand uppercase tracking-wider">
             Mission Date (Select Date)
           </label>
           <input
@@ -177,7 +177,7 @@ export default function DeployMissionModal({
             name="scheduled_date"
             value={formData.scheduled_date}
             onChange={handleChange}
-            className="mt-1 block w-full rounded-xl border border-cyan-400/60 bg-slate-900 px-3 py-2 text-sm text-cyan-100 shadow-sm focus:border-cyan-300 focus:outline-none focus:ring-1 focus:ring-cyan-300"
+            className="mt-1 block w-full rounded-xl border border-control-border bg-ocean-850 px-3 py-2 text-sm text-ink shadow-sm focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
           />
         </div>
 

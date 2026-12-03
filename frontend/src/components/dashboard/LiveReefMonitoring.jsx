@@ -17,7 +17,7 @@ export default function LiveReefMonitoring({ reefs = [] }) {
       title="Reef monitoring"
       eyebrow={`${reefs.length} tracked sites`}
       action={
-        <Link to="/reefs" className="flex items-center gap-1 text-xs text-cyan-200 hover:text-white">
+        <Link to="/reefs" className="flex items-center gap-1 text-xs text-brand hover:text-ink">
           All reefs <ArrowUpRight size={13} />
         </Link>
       }
@@ -30,15 +30,15 @@ export default function LiveReefMonitoring({ reefs = [] }) {
             <Link
               key={reef.id}
               to={`/reef/${reef.id}`}
-              className="group flex items-center justify-between gap-3 rounded-2xl border border-cyan-100/10 bg-white/3 p-4 transition-all duration-200 hover:border-cyan-300/25 hover:bg-white/6 hover:shadow-[0_8px_25px_rgba(0,0,0,0.3)]"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-ocean-800/60 p-4 transition-colors duration-200 hover:border-control-border hover:bg-ocean-800"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-cyan-300/10 text-cyan-200 transition-colors group-hover:bg-cyan-300/20 group-hover:text-cyan-100">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand/20">
                   <Waves size={16} />
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="truncate text-sm font-medium text-white">{reef.reef_name}</p>
+                    <p className="truncate text-sm font-medium text-ink">{reef.reef_name}</p>
                   </div>
                   <p className="text-xs text-muted">{reef.country}</p>
                 </div>
@@ -48,7 +48,7 @@ export default function LiveReefMonitoring({ reefs = [] }) {
                 <span className="text-xs">
                   {Number.isFinite(reef.coral_health)
                     ? <Badge variant={healthVariants[healthStatus(reef.coral_health)]}>{healthStatus(reef.coral_health)} · {reef.coral_health}%</Badge>
-                    : <span className="text-slate-300">No data</span>}
+                    : <span className="text-muted">No data</span>}
                 </span>
               </div>
             </Link>

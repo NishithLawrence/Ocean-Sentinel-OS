@@ -5,7 +5,7 @@ import { isHealthChartEmpty } from './dashboardUtils.js'
 
 const tooltipStyle = {
   background: 'var(--ocean-900)',
-  border: '1px solid rgba(148,210,255,.2)',
+  border: '1px solid var(--border)',
   borderRadius: 14,
   color: 'var(--ink)',
 }
@@ -32,16 +32,16 @@ export default function OceanHealthIndex({ score, chartData, status }) {
         {hasScore ? (
           <div className={`mx-auto grid size-32 place-items-center rounded-full border-[10px] ${style?.ring ?? 'border-slate-300/20'}`}>
             <div className="text-center">
-              <p className="font-mono text-4xl font-bold text-white">{Math.round(score)}</p>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-slate-300">/ 100</p>
+              <p className="font-mono text-4xl font-bold text-ink">{Math.round(score)}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-muted">/ 100</p>
             </div>
           </div>
         ) : (
-          <p className="py-5 text-center font-mono text-3xl text-slate-400">--</p>
+          <p className="py-5 text-center font-mono text-3xl text-muted">--</p>
         )}
 
         {chartData === null || isHealthChartEmpty(chartData) ? (
-          <p className="grid min-h-24 place-items-center text-sm text-slate-300">
+          <p className="grid min-h-24 place-items-center text-sm text-muted">
             {chartData === null ? 'Health distribution unavailable' : 'No readings yet'}
           </p>
         ) : (

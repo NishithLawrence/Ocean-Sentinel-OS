@@ -77,7 +77,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-cyan-100/10 bg-[#041426]/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-border bg-ocean-900/95 backdrop-blur-xl">
       <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-7">
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <div className="lg:hidden">
@@ -85,7 +85,7 @@ export default function Navbar() {
           </div>
 
           <div className="relative hidden max-w-md flex-1 md:block">
-            <label className="flex items-center gap-2 rounded-xl border border-cyan-100/12 bg-white/4 px-3 text-slate-400 transition focus-within:border-cyan-300/40">
+            <label className="flex items-center gap-2 rounded-xl border border-control-border bg-ocean-850 px-3 text-muted transition focus-within:border-focus">
               <Search size={16} />
               <input
                 type="search"
@@ -107,13 +107,13 @@ export default function Navbar() {
               )}
             </label>
             {focused && results.length > 0 && (
-              <div className="absolute left-0 right-0 top-[calc(100%+.35rem)] overflow-hidden rounded-2xl border border-cyan-100/15 bg-[#06182d]/95 shadow-[0_20px_50px_rgba(0,0,0,.35)] backdrop-blur-xl">
+              <div className="absolute left-0 right-0 top-[calc(100%+.35rem)] overflow-hidden rounded-2xl border border-border bg-ocean-800 shadow-lg">
                 {results.map((item) => (
                   <button
                     key={item.path}
                     type="button"
                     onMouseDown={() => go(item.path)}
-                    className="flex w-full items-center justify-between px-4 py-3 text-left text-sm text-slate-300 hover:bg-white/5 hover:text-white"
+                    className="flex w-full items-center justify-between px-4 py-3 text-left text-sm text-ink hover:bg-ocean-900"
                   >
                     {item.label}
                     <span className="text-[11px] uppercase tracking-wider text-muted">{item.path}</span>
@@ -123,9 +123,9 @@ export default function Navbar() {
             )}
           </div>
 
-          <div className="hidden items-center gap-2 rounded-xl border border-cyan-100/10 bg-white/3 px-3 py-2 text-xs text-slate-400 xl:flex">
-            <Clock size={14} className="text-cyan-300" />
-            <span className="font-mono text-cyan-100/90">{utcTime}</span>
+          <div className="hidden items-center gap-2 rounded-xl border border-border bg-ocean-800 px-3 py-2 text-xs text-muted xl:flex">
+            <Clock size={14} className="text-brand" />
+            <span className="font-mono text-ink">{utcTime}</span>
             <span className="text-muted">UTC</span>
           </div>
         </div>
@@ -135,7 +135,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setShowNotifications((value) => !value)}
-              className="relative grid size-10 place-items-center rounded-xl border border-cyan-100/10 bg-white/4 text-slate-300 transition hover:text-cyan-200"
+              className="relative grid size-10 place-items-center rounded-xl border border-border bg-ocean-800 text-ink transition hover:border-control-border hover:text-brand"
               aria-label="Notifications"
               aria-expanded={showNotifications}
               aria-controls="notifications-panel"
@@ -149,8 +149,8 @@ export default function Navbar() {
             </button>
             {showNotifications && (
               <div id="notifications-panel" className="absolute right-0 top-[calc(100%+.5rem)] w-[min(20rem,calc(100vw-7rem))] overflow-hidden rounded-2xl border border-border bg-ocean-900 shadow-lg">
-                <div className="border-b border-cyan-100/10 px-4 py-3">
-                  <p className="text-sm font-medium text-white">Notifications</p>
+                <div className="border-b border-border px-4 py-3">
+                  <p className="text-sm font-medium text-ink">Notifications</p>
                   {alerts && <p className="text-xs text-muted">{alerts.length} active signal{alerts.length !== 1 ? 's' : ''}</p>}
                 </div>
                 <div className="max-h-72 overflow-y-auto">
@@ -160,9 +160,9 @@ export default function Navbar() {
                     </p>
                   ) : (
                     recentAlerts.map((alert) => (
-                      <div key={alert.id} className="border-b border-cyan-100/8 px-4 py-3 last:border-0">
-                        <p className="text-sm font-medium text-white">{alert.reef_name}</p>
-                        <p className="mt-1 line-clamp-2 text-xs text-slate-400">{alert.message}</p>
+                      <div key={alert.id} className="border-b border-border px-4 py-3 last:border-0">
+                        <p className="text-sm font-medium text-ink">{alert.reef_name}</p>
+                        <p className="mt-1 line-clamp-2 text-xs text-muted">{alert.message}</p>
                       </div>
                     ))
                   )}
@@ -170,7 +170,7 @@ export default function Navbar() {
                 <Link
                   to="/alerts"
                   onClick={() => setShowNotifications(false)}
-                  className="block border-t border-cyan-100/10 px-4 py-3 text-center text-xs text-cyan-200 hover:bg-white/5"
+                  className="block border-t border-border px-4 py-3 text-center text-xs text-brand hover:bg-ocean-800"
                 >
                   View all alerts
                 </Link>
@@ -179,13 +179,13 @@ export default function Navbar() {
           </div>
 
           <div className="hidden text-right sm:block">
-            <p className="max-w-36 truncate text-sm font-medium text-white">{user?.full_name ?? user?.email ?? 'Signed in'}</p>
+            <p className="max-w-36 truncate text-sm font-medium text-ink">{user?.full_name ?? user?.email ?? 'Signed in'}</p>
             <p className="text-xs text-muted">{user?.role ?? 'Ocean Sentinel OS'}</p>
           </div>
 
           <Link
             to="/profile"
-            className="grid size-10 place-items-center rounded-xl bg-brand text-xs font-black text-ocean-950 ring-1 ring-white/10"
+            className="grid size-10 place-items-center rounded-xl bg-brand text-xs font-black text-ocean-950 ring-1 ring-control-border"
             title="Profile"
           >
             {initials}
@@ -193,10 +193,10 @@ export default function Navbar() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-cyan-100/8 px-4 py-2 md:hidden">
+      <div className="flex items-center justify-between border-t border-border px-4 py-2 md:hidden">
         <div className="flex items-center gap-2 text-[11px] text-muted">
-          <Clock size={12} className="text-cyan-300" />
-          <span className="font-mono text-cyan-100/80">{utcTime} UTC</span>
+          <Clock size={12} className="text-brand" />
+          <span className="font-mono text-ink">{utcTime} UTC</span>
         </div>
       </div>
     </header>
